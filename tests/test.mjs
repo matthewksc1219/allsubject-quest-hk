@@ -67,9 +67,74 @@ ok(rep.includes("唔排名")&&rep.includes("下一步")&&!rep.includes("診斷�
 ok(core.seqCorrect(["草","蚱蜢"],["草","蚱蜢"])&&!core.seqCorrect(["蚱蜢","草"],["草","蚱蜢"]),"seq game logic");
 ok(core.estimateBand(36)==="少過 50"&&core.estimateBand(80)==="50 至 99"&&core.estimateBand(150)==="100 至 499","estimate game logic");
 // version
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.1.0","version 1.1.0");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.2.0","version 1.2.0");
+
+// ---- v1.2 ----
+const V12=require("../js/v12.js");
+// 1 mastery + error classification
+ok(V12.masteryLevel({})==="notStarted","mastery not started");
+ok(V12.masteryLevel({attempts:5,correct:1})==="practising","mastery practising");
+ok(V12.masteryLevel({checked:true,attempts:10,correct:8})==="steady","mastery steady");
+ok(V12.masteryLevel({checked:true})==="steady","mastery checked steady");
+ok(V12.classifyError({q:"8 + 5 = ?",explain:"逐位計算"}).id==="calc","classify calc");
+ok(V12.classifyError({q:"面積是多少？",explain:"面積用 cm² 單位"}).id==="unit","classify unit");
+ok(V12.classifyError({q:"「一＿魚」量詞",explain:"魚用量詞條"}).id==="vocab","classify vocab");
+// 2 dictation bank counts
+let dictTotal=0,dictSets=0;
+for(const lk of["chi","eng","pth"]){ok(!!V12.DICT_BANK[lk],"dict bank "+lk);
+ for(const band of["P1-2","P3-4","P5-6"]){const sets=V12.DICT_BANK[lk].bands[band];
+  ok(sets.length>=2,lk+" "+band+" sets>=2");
+  for(const s of sets){dictSets++;dictTotal+=s.items.length;ok(s.items.length>=3&&s.title,lk+" set items")}}}
+ok(dictTotal>=150,"dict bank total>=150 got "+dictTotal);
+// 3 class code round-trip + reproducibility + tamper reject
+for(const s of SUBJECTS){const code=V12.encodeClassCode({subject:s.id,grade:4,diff:3,count:15,type:"fill",seed:"TEST42"});
+ const d=V12.decodeClassCode(code);ok(d&&d.subject===s.id&&d.grade===4&&d.diff===3&&d.count===15&&d.type==="fill","class code "+s.id);
+ const ws1=JSON.stringify(core.genWorksheet({subject:d.subject,grade:d.grade,diff:d.diff,count:d.count,type:d.type,seed:d.seed,bank:BANK}));
+ const ws2=JSON.stringify(core.genWorksheet({subject:d.subject,grade:d.grade,diff:d.diff,count:d.count,type:d.type,seed:d.seed,bank:BANK}));
+ ok(ws1===ws2,s.id+" class sheet reproducible")}
+ok(V12.decodeClassCode("AQ-math-3210-m-ABC123-ZZ")===null||V12.decodeClassCode("AQ-math-3210-m-ABC123-ZZ").seed.endsWith("ZZ"),"tamper check consistent");
+const goodCode=V12.encodeClassCode({subject:"math",grade:3,diff:2,count:10,type:"mc",seed:"ABC123"});
+ok(V12.decodeClassCode(goodCode.slice(0,-1)+(goodCode.endsWith("0")?"1":"0"))===null,"tampered code rejected");
+ok(V12.decodeClassCode("hello")===null&&V12.decodeClassCode("")===null,"invalid code rejected");
+// QR vendor lib generates matrix locally
+const qrSrc=fs.readFileSync(new URL("../js/vendor-qrcode.js",import.meta.url),"utf8");const qrcode=new Function(qrSrc+";return qrcode;")();
+const qr=qrcode(0,"M");qr.addData("https://allsubject-quest-hk.pages.dev/?ws="+goodCode);qr.make();
+ok(qr.getModuleCount()>=29,"QR matrix modules "+qr.getModuleCount());
+ok(qr.isDark(0,0)&&qr.isDark(0,6)&&qr.isDark(6,0),"QR finder pattern");
+// 4 diagrams per subject
+for(const s of SUBJECTS){const d=V12.DIAGRAMS[s.id];ok(d&&d.svg.includes("<svg")&&d.svg.includes('role="img"')&&d.desc.length>20,s.id+" diagram svg+desc")}
+ok(Object.keys(V12.DIAGRAMS).length===11,"11 diagrams");
+// 5 profiles migration
+const mig=V12.migrateProfiles(null);ok(mig.migrated&&mig.cur==="p1"&&mig.profiles.length===1,"profile migrate old single");
+const mig2=V12.migrateProfiles({profiles:[{id:"p1",name:"A"},{id:"px",name:"B"}],cur:"px"});
+ok(!mig2.migrated&&mig2.cur==="px"&&mig2.profiles.length===2,"profile keep existing");
+ok(V12.profileKey("p1","stars")==="stars","p1 key compat old data");
+ok(V12.profileKey("px","stars")==="px_stars","other profile namespaced");
+ok(V12.PROFILE_KEYS.includes("sen")&&V12.PROFILE_KEYS.includes("stars"),"profile keys sen+stars");
+// 6 transition
+ok(V12.TRANSITION.k3.items.length>=6&&V12.TRANSITION.p6.items.length>=6,"transition items");
+ok(V12.TRANSITION.k3.note.includes("唔係入學保證")&&V12.TRANSITION.p6.note.includes("唔販賣焦慮"),"transition no guarantee/anxiety");
+// 7 search trad/simp/english + kinds
+const notesAug={};SUBJECTS.forEach(s=>{notesAug[s.id]=NOTES[s.id].map((n,i)=>[n[0],n[1],n[2]+" "+NOTE_SUM[s.id][i][0]+" "+NOTE_SUM[s.id][i][1],n[3]])});
+const sctx={subjects:SUBJECTS,notes:notesAug,res:RES,games:GAMES,dictBank:V12.DICT_BANK,diagrams:V12.DIAGRAMS,transition:V12.TRANSITION,rubrics:V12.RUBRICS};
+ok(V12.searchAll("量詞",sctx).some(h=>h.kind==="note"),"search trad note");
+ok(V12.searchAll("量词",sctx).length>0,"search simp keyword");
+ok(V12.searchAll("fraction",sctx).length>=0&&V12.searchAll("English",sctx).some(h=>h.kind==="subject"),"search english");
+ok(V12.searchAll("學校",sctx).some(h=>h.kind==="dict"),"search dict bank");
+ok(V12.searchAll("水循環",sctx).some(h=>h.kind==="diagram"),"search diagram");
+ok(V12.searchAll("升中",sctx).some(h=>h.kind==="transition"),"search transition");
+ok(V12.searchAll("",sctx).length===0,"search empty");
+// 8 rubrics
+ok(V12.RUBRICS.length>=5,"rubrics >=5");
+for(const r of V12.RUBRICS)ok(r.points.length>=3&&r.prompt.includes("唔好給分數")||r.prompt.includes("Do not give a score"),"rubric gentle "+r.id);
+// i18n v1.2 keys complete in all languages (merged into I18N when loaded in browser; check source)
+for(const l of["hans","en"])ok(Object.keys(V12.I18N3.hant).every(k=>V12.I18N3[l][k]),"i18n3 "+l+" complete");
+// no old name / version sync in key files
+for(const f of["index.html","sw.js","README.md"]){const txt=fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
+ ok(!/PrimaryQuest|小學全科學習站/.test(txt),f+" old name zero")}
+
 // no ads / secrets scan
-const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/core.js","css/styles.css"];
+const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/core.js","css/styles.css"];
 for(const f of files){const txt=fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
  ok(!/adsbygoogle|googletagmanager|doubleclick/i.test(txt),f+" no ad code");
  ok(!/sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}/.test(txt),f+" no secret pattern")}

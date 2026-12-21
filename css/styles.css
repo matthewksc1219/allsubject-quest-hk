@@ -90,3 +90,22 @@ body.sen-bigbtn{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 }
 @media(max-width:600px){.hero p{font-size:.95rem}.hero .row{flex-wrap:nowrap}.hero .row button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:.92rem;white-space:nowrap}}
 @media(max-width:600px){.hero .row button{font-size:.86rem;gap:4px}}
+
+/* ===== v1.2: real-device fixes, diagrams, print pack ===== */
+html{-webkit-text-size-adjust:100%}
+body{min-height:calc(var(--vh,1vh)*100)}
+button,select,input,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+header{padding-top:calc(14px + env(safe-area-inset-top))}
+#diagramCard svg{display:block;margin:8px auto}
+.printCard{border:2px solid #000;border-radius:10px;padding:14px;margin:12px 0;page-break-inside:avoid}
+@media(max-width:600px){
+ header{padding-top:calc(8px + env(safe-area-inset-top))}
+ .headctl{grid-template-columns:.75fr 1fr 1fr 1fr}
+ .headctl select{font-size:.9rem;padding:6px 4px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .hero{padding:10px 14px}.hero h2{font-size:1.15rem}
+ #bottomNav button{min-height:52px}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media print{#printArea{font-size:14pt;line-height:1.7}#printArea h1{font-size:22pt}#printArea h2{font-size:17pt}}
