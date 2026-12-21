@@ -314,3 +314,46 @@ body.theme-dark .cell{background:#1e293b;color:#f8fafc}
 .ordBtn[aria-pressed=true]{background:#ccfbf1;border-color:var(--accent)}
 body.theme-dark .picQ svg{background:#f8fafc}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== v1.5 slim first screen + new views ===== */
+.update{padding:6px 12px;font-size:.92rem;gap:8px}
+.update button{min-height:40px;padding:4px 12px}
+.labVar15{min-height:44px}
+.readPara15{font-size:1.08rem}
+@media(max-width:600px){
+ header{gap:4px;padding:6px 10px}
+ .brand img{width:30px;height:30px}
+ .brand h1{font-size:1.05rem}
+ .headctl label{font-size:.72rem}
+ .headctl select{min-height:40px;font-size:.88rem}
+ #mainNav{padding:4px 8px}
+ #mainNav button{min-height:44px;padding:6px 10px;font-size:.9rem}
+ main{padding:8px 10px 24px}
+ .hero{padding:10px 12px;margin-bottom:10px;border-radius:16px}
+ .hero h2{font-size:1.12rem}
+ .hero p{display:none}
+ .hero .row{margin:6px 0 0}
+ .hero .row button{min-height:44px}
+ .todayStrip{padding:10px 12px;margin-bottom:10px;gap:8px}
+ .todayStrip .mascotBox{display:none}
+ .todayBox h3{margin:.1em 0;font-size:1.05rem}
+ .todayBox ol{margin:.2em 0;padding-left:1.4em}
+ .todayBox .row{margin:6px 0 0}
+ .todayBox .row button{min-height:44px;padding:6px 12px}
+ .todayBox .seasonLine{display:none}
+ .roleStrip{padding:8px 12px;margin-bottom:10px}
+ main>h2{margin:.35em 0 .3em;font-size:1.08rem}
+ .islandWrap{padding:12px 10px 6px;margin-bottom:14px}
+ .islandGrid{grid-template-columns:1fr 1fr;gap:10px}
+ .island{min-height:104px;padding:12px 8px}
+ .islandIcon{font-size:1.7rem}
+ .islandName{font-size:1.08rem}
+ .islandDesc{display:none}
+ .mapHint{margin:.3em 0}
+ body.big .hero p{display:block}
+ body.sen-bigbtn .hero p{display:block}
+ body.sen-bigbtn .todayStrip .mascotBox{display:block}
+ body.sen-bigbtn .island{min-height:140px}
+ body.sen-bigbtn .islandDesc{display:block}
+}
+@media print{#printArea{margin:0 6mm}}

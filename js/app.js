@@ -298,5 +298,5 @@ if(params.get("sub")){curSub=params.get("sub");view="subject";curTab=params.get(
 render();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* gentle update check (silent offline) */
-fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.version&&v.version!=="1.3.0"&&store.get("skipVersion","")!==v.version){const bar=$("#updateBar");bar.hidden=false;bar.innerHTML=`<span>${t("updateAvail")} v${esc(v.version)}</span><button id="updNow">${t("updateNow")}</button><button class="secondary" id="updLater">${t("later")}</button>`;
+fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.version&&v.version!=="1.5.0"&&store.get("skipVersion","")!==v.version){const bar=$("#updateBar");bar.hidden=false;bar.innerHTML=`<span>${t("updateAvail")} v${esc(v.version)}</span><button id="updNow">${t("updateNow")}</button><button class="secondary" id="updLater">${t("later")}</button>`;
  $("#updNow").onclick=()=>location.reload();$("#updLater").onclick=()=>{store.set("skipVersion",v.version);bar.hidden=true}}}).catch(()=>{});

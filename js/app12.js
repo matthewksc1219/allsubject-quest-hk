@@ -265,10 +265,10 @@ window.addEventListener("resize",setVH);window.addEventListener("orientationchan
 /* gentle PWA update prompt */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  const bar=$("#updateBar");if(!bar||store.get("skipVersion")==="1.4.0")return;
+  const bar=$("#updateBar");if(!bar||store.get("skipVersion")==="1.5.0")return;
   bar.hidden=false;bar.innerHTML=`✨ ${t("updateAvail")} <button id="updNow">${t("updateNow")}</button> <button class="secondary" id="updLater">${t("later")}</button>`;
   $("#updNow").onclick=()=>location.reload();
-  $("#updLater").onclick=()=>{store.set("skipVersion","1.4.0");bar.hidden=true};
+  $("#updLater").onclick=()=>{store.set("skipVersion","1.5.0");bar.hidden=true};
  });
 }
 /* class code from QR link ?ws=CODE */

@@ -67,7 +67,7 @@ ok(rep.includes("唔排名")&&rep.includes("下一步")&&!rep.includes("診斷�
 ok(core.seqCorrect(["草","蚱蜢"],["草","蚱蜢"])&&!core.seqCorrect(["蚱蜢","草"],["草","蚱蜢"]),"seq game logic");
 ok(core.estimateBand(36)==="少過 50"&&core.estimateBand(80)==="50 至 99"&&core.estimateBand(150)==="100 至 499","estimate game logic");
 // version
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.4.0","version 1.4.0");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.5.0","version 1.4.0");
 
 // ---- v1.2 ----
 const V12=require("../js/v12.js");
@@ -167,8 +167,8 @@ const app13=fs.readFileSync(new URL("../js/app13.js",import.meta.url),"utf8");
 ok(!/https?:\/\//.test(app13.replace(/\/\/[^\n]*/g,"")),"app13 no external urls");
 ok(app13.includes("mascotSVG")&&app13.includes("islandMapHTML"),"app13 mascot+map present");
 const idx13=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.4.0"),"index v1.4 wired");
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.4.0","version 1.4.0");
+ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.5.0"),"index v1.4 wired");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.5.0","version 1.4.0");
 
 // no ads / secrets scan
 const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/data14-notes.js","js/data14-content.js","js/core.js","css/styles.css"];
@@ -281,7 +281,7 @@ ok(V14.lazyFor("subject").includes("js/data14-notes.js"),"lazy subject data");
 ok(V14.lazyFor("classcode").includes("js/vendor-qrcode.js"),"lazy classcode qr");
 ok(V14.lazyFor("home").length===0,"home no lazy load");
 const sw14=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
-ok(sw14.includes("allsubjectquest-v1.4.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
+ok(sw14.includes("allsubjectquest-v1.5.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
 ok(sw14.includes("c.put"),"sw runtime cache lazy assets");
 // first-screen bytes: initial scripts+css+index smaller than v1.3 total despite new content
 const initialFiles=["index.html","css/styles.css","js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/app.js","js/sen.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js"];
@@ -299,6 +299,74 @@ const app14=fs.readFileSync(new URL("../js/app14.js",import.meta.url),"utf8");
 ok(app14.includes("MediaRecorder")&&app14.includes("getUserMedia"),"readalong recording present");
 ok(!/fetch\(/.test(app14),"app14 no upload fetch");
 ok(app14.includes("Escape"),"modal esc close");
+
+
+// ---- v1.5 ----
+const V15=require("../js/v15.js");
+ok(V15.READING15.filter(x=>x.lang==="chi").length>=6,"reading chi>=6");
+ok(V15.READING15.filter(x=>x.lang==="eng").length>=6,"reading eng>=6");
+for(const band of["P1-2","P3-4","P5-6"])for(const lg of["chi","eng"])
+ ok(V15.READING15.some(x=>x.band===band&&x.lang===lg),"reading "+lg+" "+band);
+for(const p of V15.READING15){
+ ok(p.paras.length>=3&&p.vocab.length>=3,p.id+" paras+vocab");
+ for(const q of p.qs){ok(q.options.includes(q.answer),p.id+" answer valid");
+  ok(q.hints.length===3,p.id+" 3 hints")}}
+ok(V15.SOLVE15.length>=12,"solve>=12");
+for(const prob of V15.SOLVE15){
+ ok(prob.steps.length===4,prob.id+" 4 steps");
+ for(const st of prob.steps){ok(st.options.includes(st.answer),prob.id+" step answer valid");
+  ok(new Set(st.options).size===st.options.length,prob.id+" step opts unique");
+  ok(!!st.hint&&!!st.errorType,prob.id+" hint+errorType")}}
+ok(V15.LABS15.length>=3,"labs>=3");
+const plantGood=V15.simulateLab("plant",{light:7,water:4});
+const plantBad=V15.simulateLab("plant",{light:0,water:0});
+ok(plantGood.value>plantBad.value,"plant sim direction");
+ok(V15.simulateLab("circuit",{volt:6,resist:6}).value===1,"circuit I=V/R");
+ok(V15.simulateLab("circuit",{volt:9,resist:3}).value>V15.simulateLab("circuit",{volt:3,resist:3}).value,"circuit voltage up current up");
+ok(V15.simulateLab("watercycle",{temp:35,sun:10}).value>V15.simulateLab("watercycle",{temp:10,sun:0}).value,"watercycle evap direction");
+ok(V15.simulateLab("nope",{})===null,"lab unknown null");
+for(const lab of V15.LABS15)ok(lab.safety.length>5&&lab.note.includes("模擬"),lab.id+" safety+sim note");
+ok(V15.WRITING15.chi.openers.length>=4&&V15.WRITING15.eng.connectors.length>=4,"writing scaffolds");
+const wc=V15.checkWriting("有一天，我去公園。然後我玩滑梯。最後我回家。","chi");
+ok(wc.sentences===3&&wc.chars>10,"writing chi check");
+ok(V15.checkWriting("","chi").tips.length>=1,"writing empty gentle tip");
+ok(V15.checkWriting("one day i went home","eng").tips.some(x=>x.includes("capital")),"writing eng capital tip");
+let coop={turn:0,done:0,total:2,sharedStars:0};
+ok(V15.coopNext(coop).player===0,"coop player1 first");
+coop=V15.coopAnswer(coop,true);ok(coop.done===1&&coop.sharedStars===1,"coop correct shared star");
+ok(V15.coopNext(coop).player===1,"coop player2 turn");
+coop=V15.coopAnswer(coop,false);ok(coop.done===1&&coop.sharedStars===1,"coop wrong no star loss");
+coop=V15.coopAnswer(coop,true);ok(coop.finished===true,"coop finished");
+// backup strip keys + recordings, legacy compat, QR roundtrip
+const bk=V15.makeBackup15({pq_stars:"42",pq_aiKey0:"SECRET",pq_recording:"blob",pq_sen:'{"mood":"ok"}'});
+ok(!JSON.stringify(bk).includes("SECRET"),"backup strips ai key");
+ok(!("recording" in bk.data),"backup strips recording");
+ok(bk.data.stars==="42","backup keeps stars");
+const legacy=V15.parseBackup15(JSON.stringify({pq_stars:"7",pq_aiKey1:"SECRET2",pq_check:'{"chi_0":true}'}));
+ok(legacy&&legacy.format==="legacy"&&legacy.data.stars===7&&legacy.data.check.chi_0===true,"legacy backup parse");
+ok(!JSON.stringify(legacy).includes("SECRET2"),"legacy strips key");
+const qrText=V15.backupQRText15({pq_stars:"9",pq_aiKey0:"SECRET3",pq_grade:"4"});
+ok(qrText.startsWith("ASQ15:")&&!qrText.includes("SECRET3"),"qr text no key");
+const qrParsed=V15.parseBackupQR15(qrText);
+ok(qrParsed&&qrParsed.data.stars==="9","qr roundtrip");
+ok(V15.backupPreview15(qrParsed).hasStars,"backup preview stars");
+ok(V15.parseBackup15("not json")===null,"backup invalid null");
+const tp=V15.termPackPlan15("term1",3,["chi","math"]);
+ok(tp.sections.length===6&&tp.sections.some(x=>x.kind==="flash"),"term pack sections");
+ok(V15.PHON15.length>=30,"phonetic index>=30");
+ok(V15.searchPhonetic15("hok6").some(e=>e.word==="學校"),"search jyutping hok6");
+ok(V15.searchPhonetic15("xuexiao").some(e=>e.word==="學校"),"search pinyin xuexiao");
+ok(V15.searchPhonetic15("dictation").some(e=>e.word==="默書"),"search english dictation");
+ok(V15.searchPhonetic15("sou3").some(e=>e.word==="數學"),"search jyutping sou3");
+ok(V15.searchPhonetic15("x").length===0,"phonetic too short empty");
+for(const l of["hans","en"])ok(Object.keys(V15.I18N6.hant).every(k=>V15.I18N6[l][k]),"i18n6 "+l+" complete");
+const idx15=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ok(idx15.includes("js/v15.js")&&idx15.includes("js/app15.js")&&idx15.includes("v1.5.0"),"index v1.5 wired");
+const sw15=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
+ok(sw15.includes("allsubjectquest-v1.5.0"),"sw v1.5 cache");
+ok(css.includes("v1.5 slim first screen"),"css slim first screen");
+const app15=fs.readFileSync(new URL("../js/app15.js",import.meta.url),"utf8");
+ok(!/fetch\(/.test(app15),"app15 no upload fetch");
 
 console.log(`\nSampled questions: ${sampled}\nPASS ${pass} FAIL ${fail}`);
 process.exit(fail?1:0);
