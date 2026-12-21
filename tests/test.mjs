@@ -67,7 +67,7 @@ ok(rep.includes("唔排名")&&rep.includes("下一步")&&!rep.includes("診斷�
 ok(core.seqCorrect(["草","蚱蜢"],["草","蚱蜢"])&&!core.seqCorrect(["蚱蜢","草"],["草","蚱蜢"]),"seq game logic");
 ok(core.estimateBand(36)==="少過 50"&&core.estimateBand(80)==="50 至 99"&&core.estimateBand(150)==="100 至 499","estimate game logic");
 // version
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.3.0","version 1.3.0");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.4.0","version 1.4.0");
 
 // ---- v1.2 ----
 const V12=require("../js/v12.js");
@@ -167,16 +167,138 @@ const app13=fs.readFileSync(new URL("../js/app13.js",import.meta.url),"utf8");
 ok(!/https?:\/\//.test(app13.replace(/\/\/[^\n]*/g,"")),"app13 no external urls");
 ok(app13.includes("mascotSVG")&&app13.includes("islandMapHTML"),"app13 mascot+map present");
 const idx13=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.3.0"),"index v1.3 wired");
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.3.0","version 1.3.0");
+ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.4.0"),"index v1.4 wired");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.4.0","version 1.4.0");
 
 // no ads / secrets scan
-const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/core.js","css/styles.css"];
+const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/data14-notes.js","js/data14-content.js","js/core.js","css/styles.css"];
 for(const f of files){const txt=fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
  ok(!/adsbygoogle|googletagmanager|doubleclick/i.test(txt),f+" no ad code");
  ok(!/sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}/.test(txt),f+" no secret pattern")}
 // button size / font in css
 const css=fs.readFileSync(new URL("../css/styles.css",import.meta.url),"utf8");
 ok(css.includes("min-height:56px"),"buttons >=56px");ok(css.includes("--fs:18px"),"body >=18px");
+
+// ---- v1.4 content depth ----
+globalThis.rng=core.rng;globalThis.shuffle=core.shuffle;
+const V14=require("../js/v14.js");
+const {NOTES14}=require("../js/data14-notes.js");
+const {TYPED14,QUESTS14,GUIDES14,READ14}=require("../js/data14-content.js");
+// notes: 66 new + 66 band = 132; each subject/grade >=2 applicable
+ok(V14.totalNotes(NOTES,NOTES14)===132,"total notes 132 got "+V14.totalNotes(NOTES,NOTES14));
+for(const s of SUBJECTS){
+ ok(NOTES14[s.id].length===6,s.id+" grade notes 6");
+ for(let g=1;g<=6;g++){
+  const band=core.bandOf(g);
+  const applicable=NOTES[s.id].filter(n=>n[0]===band).length+V14.notesForGrade(NOTES14,s.id,g).length;
+  ok(applicable>=2,s.id+" P"+g+" notes>=2 ("+applicable+")");
+ }
+ for(const n of NOTES14[s.id]){
+  ok(n.length===11&&n.every(x=>x!==undefined&&String(x).length>0),s.id+" note 11 fields "+n[1]);
+  ok(n[8].length>0&&n[9].length>0&&n[10].length>0,s.id+" scope+summaries "+n[1]);
+ }
+}
+// typed questions: distribution + answers
+for(const s of SUBJECTS){
+ for(const ty of["order","pic","short"]){
+  ok(TYPED14[s.id][ty].length===2,s.id+" "+ty+" x2");
+ }
+ for(const [q,items,ex] of TYPED14[s.id].order)
+  ok(items.length===4&&new Set(items).size===4,s.id+" order items "+q);
+ for(const [q,svg,ans,opts,ex] of TYPED14[s.id].pic){
+  ok(svg.includes("<svg")&&svg.includes("aria-label"),s.id+" pic svg aria "+q);
+  ok(opts.includes(ans)&&new Set(opts).size===opts.length,s.id+" pic answer in options "+q);
+ }
+ for(const [q,kws,sample,ex] of TYPED14[s.id].short){
+  ok(kws.length>=2,s.id+" short keywords "+q);
+  ok(V14.checkShort(sample,kws).ok,s.id+" short sample passes "+q);
+ }
+ const types=new Set();
+ for(const ty of V14.QTYPES14){
+  const ws=V14.genTyped({subject:s.id,grade:3,diff:2,count:6,type:ty,seed:"T14",bank:BANK,typed:TYPED14,genBase:core.genWorksheet});
+  ok(ws.length===6,s.id+" genTyped "+ty+" count");
+  ws.forEach(q=>types.add(q.type));
+  for(const q of ws){
+   if(q.options)ok(q.options.includes(q.answer),s.id+" "+ty+" answer in options");
+   if(q.type==="order")ok(V14.checkOrder(q.correct,q.correct)&&q.answer===q.correct.join(" → "),s.id+" order answer");
+   if(q.type==="short")ok(V14.checkShort(q.answer,q.keywords).ok,s.id+" short gen passes");
+  }
+ }
+ ok(types.size>=3,s.id+" at least 3 qtypes ("+[...types].join(",")+")");
+}
+// mixed reproducibility + class code new types + old code compat
+const m1=JSON.stringify(V14.genTyped({subject:"math",grade:4,diff:2,count:10,type:"mixed",seed:"AQX",bank:BANK,typed:TYPED14,genBase:core.genWorksheet}));
+const m2=JSON.stringify(V14.genTyped({subject:"math",grade:4,diff:2,count:10,type:"mixed",seed:"AQX",bank:BANK,typed:TYPED14,genBase:core.genWorksheet}));
+ok(m1===m2,"mixed seed reproducible");
+for(const ty of["mc","fill","match","order","pic","short","mixed"]){
+ const code=V12.encodeClassCode({subject:"sci",grade:5,diff:3,count:10,type:ty,seed:"V14TEST"});
+ const dec=V12.decodeClassCode(code);
+ ok(dec&&dec.type===ty&&dec.subject==="sci","class code roundtrip "+ty+" "+code);
+}
+const oldCode=V12.encodeClassCode({subject:"math",grade:3,diff:2,count:10,type:"mc",seed:"OLD123"});
+ok(V12.decodeClassCode(oldCode).type==="mc","old class code still decodes");
+// short/order checkers
+ok(V14.checkShort("因為要保護環境",["環境"]).ok,"checkShort hit");
+ok(!V14.checkShort("唔知",["環境"]).ok,"checkShort miss gentle");
+ok(!V14.checkShort("",["環境"]).ok,"checkShort empty");
+ok(V14.checkOrder(["a","b"],["a","b"])&&!V14.checkOrder(["b","a"],["a","b"]),"checkOrder");
+// quests
+ok(QUESTS14.length===3,"3 quests");
+for(const q of QUESTS14){
+ ok(q.tasks.length===5,q.id+" 5 tasks");
+ ok(new Set(q.tasks.map(x=>x[0])).size>=4,q.id+" cross-subject >=4");
+ ok(V14.questProgress(q,{}).complete===false,q.id+" not complete empty");
+ const all={};q.tasks.forEach((_,i)=>all[q.id+"_"+i]=true);
+ ok(V14.questProgress(q,all).complete===true,q.id+" complete all done");
+}
+// mistake graduation
+let meta=V14.mistakeNext(null,false,"2026-12-21");
+ok(meta.streak===0&&meta.due==="2026-12-22"&&!meta.graduated,"mistake wrong reschedule next day");
+meta=V14.mistakeNext(meta,true,"2026-12-22");
+ok(meta.streak===1&&!meta.graduated&&meta.due==="2026-12-23","mistake 1 correct");
+meta=V14.mistakeNext(meta,true,"2026-12-23");
+ok(meta.graduated===true,"mistake graduates after 2 correct");
+ok(V14.mistakeDue({due:"2026-12-21",streak:0},"2026-12-21"),"mistake due today");
+ok(!V14.mistakeDue({graduated:true},"2026-12-21"),"graduated not due");
+// guides + read-along
+for(const s of SUBJECTS){
+ ok(GUIDES14[s.id]&&GUIDES14[s.id][1].length===3&&GUIDES14[s.id][2].length>0,s.id+" parent guide");
+}
+for(const k of["chi","pth","eng"]){
+ ok(READ14[k].sentences.length===6,k+" readalong 6 sentences");
+ ok(READ14[k].sentences.every(([a,b])=>a.length>0&&b.length>0),k+" annotation present");
+}
+ok(READ14.chi.voice==="zh-HK"&&READ14.pth.voice==="zh-CN"&&READ14.eng.voice==="en","readalong voices");
+// feedback format
+const fb=V14.feedbackText({subject:"數學",grade:3,item:"分數概念"});
+ok(fb.includes("數學")&&fb.includes("P3")&&fb.includes("唔會自動傳送"),"feedback format");
+// lazy load structure: data+qr not in index first screen; manifest correct
+const idx14=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ok(idx14.includes("js/v14.js")&&idx14.includes("js/app14.js"),"index v1.4 wired");
+ok(!idx14.includes("vendor-qrcode"),"qr lazy not first screen");
+ok(!idx14.includes("data14-"),"data14 lazy not first screen");
+ok(V14.lazyFor("subject").includes("js/data14-notes.js"),"lazy subject data");
+ok(V14.lazyFor("classcode").includes("js/vendor-qrcode.js"),"lazy classcode qr");
+ok(V14.lazyFor("home").length===0,"home no lazy load");
+const sw14=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
+ok(sw14.includes("allsubjectquest-v1.4.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
+ok(sw14.includes("c.put"),"sw runtime cache lazy assets");
+// first-screen bytes: initial scripts+css+index smaller than v1.3 total despite new content
+const initialFiles=["index.html","css/styles.css","js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/app.js","js/sen.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js"];
+let initialBytes=0;for(const f of initialFiles)initialBytes+=fs.statSync(new URL("../"+f,import.meta.url)).size;
+console.log("First-screen initial bytes v1.4:",initialBytes,"(v1.3 was 289241 incl QR lib)");
+ok(initialBytes<289241,"first screen lighter than v1.3");
+// i18n v1.4 complete
+for(const l of["hans","en"])ok(Object.keys(V14.I18N5.hant).every(k=>V14.I18N5[l][k]),"i18n5 "+l+" complete");
+// WCAG checks (programmatic)
+ok(V14.WCAG14.length>=13,"wcag checklist present");
+ok(idx14.includes('aria-label="mode"')&&idx14.includes('aria-label="language"'),"header selects labelled");
+ok(css.includes("prefers-reduced-motion"),"reduced motion css");
+ok(css.includes("focus-visible"),"focus visible css");
+const app14=fs.readFileSync(new URL("../js/app14.js",import.meta.url),"utf8");
+ok(app14.includes("MediaRecorder")&&app14.includes("getUserMedia"),"readalong recording present");
+ok(!/fetch\(/.test(app14),"app14 no upload fetch");
+ok(app14.includes("Escape"),"modal esc close");
+
 console.log(`\nSampled questions: ${sampled}\nPASS ${pass} FAIL ${fail}`);
 process.exit(fail?1:0);

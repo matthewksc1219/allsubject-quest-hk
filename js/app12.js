@@ -48,7 +48,8 @@ document.addEventListener("click",e=>{
  currentWS.forEach((q,i)=>{const sel=document.querySelector(`.opt[data-q="${i}"][aria-pressed="true"]`);
   const fill=document.querySelector(`.fillIn[data-q="${i}"]`);
   const val=sel?sel.dataset.v:fill?fill.value.trim():"";s.attempts++;
-  if(val===q.answer)s.correct++;else{const et=classifyError(q);s.errors[et.id]=(s.errors[et.id]||0)+1}});
+  const good=q.type==="short"&&typeof checkShort!=="undefined"?checkShort(val,q.keywords).ok:val===q.answer;
+  if(good)s.correct++;else{const et=classifyError(q);s.errors[et.id]=(s.errors[et.id]||0)+1}});
  st[curSub]=s;store.set("wsStats",st);
 },true);
 function masteryHTML(){
@@ -264,10 +265,10 @@ window.addEventListener("resize",setVH);window.addEventListener("orientationchan
 /* gentle PWA update prompt */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  const bar=$("#updateBar");if(!bar||store.get("skipVersion")==="1.3.0")return;
+  const bar=$("#updateBar");if(!bar||store.get("skipVersion")==="1.4.0")return;
   bar.hidden=false;bar.innerHTML=`✨ ${t("updateAvail")} <button id="updNow">${t("updateNow")}</button> <button class="secondary" id="updLater">${t("later")}</button>`;
   $("#updNow").onclick=()=>location.reload();
-  $("#updLater").onclick=()=>{store.set("skipVersion","1.3.0");bar.hidden=true};
+  $("#updLater").onclick=()=>{store.set("skipVersion","1.4.0");bar.hidden=true};
  });
 }
 /* class code from QR link ?ws=CODE */

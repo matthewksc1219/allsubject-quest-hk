@@ -120,17 +120,17 @@ function _check36(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt
 function encodeClassCode({subject,grade=3,diff=2,count=10,type="mc",seed}={}){
  if(!CLASS_SUBS.includes(subject))throw new Error("unknown subject");
  const sd=String(seed||Math.random().toString(36).slice(2,8)).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8)||"SEED01";
- const t={mc:"m",fill:"f",match:"p"}[type]||"m";
+ const t={mc:"m",fill:"f",match:"p",order:"o",pic:"g",short:"s",mixed:"x"}[type]||"m";
  const body=`AQ-${subject}-${grade}${diff}${String(count).padStart(2,"0")}-${t}-${sd}`;
  return body+"-"+_check36(body);
 }
 function decodeClassCode(code){
- const m=String(code||"").trim().toUpperCase().match(/^AQ-([A-Z]+)-([1-6])([1-3])(\d{2})-([MFP])-([A-Z0-9]{2,8})-([A-Z0-9]{2})$/);
+ const m=String(code||"").trim().toUpperCase().match(/^AQ-([A-Z]+)-([1-6])([1-3])(\d{2})-([MFPOGSX])-([A-Z0-9]{2,8})-([A-Z0-9]{2})$/);
  if(!m)return null;
  const subject=m[1].toLowerCase();if(!CLASS_SUBS.includes(subject))return null;
  const body=`AQ-${subject}-${m[2]}${m[3]}${m[4]}-${m[5].toLowerCase()}-${m[6]}`;
  if(_check36(body)!==m[7])return null;
- return{subject,grade:+m[2],diff:+m[3],count:+m[4],type:{m:"mc",f:"fill",p:"match"}[m[5].toLowerCase()],seed:body+"-"+m[7],code:body+"-"+m[7]};
+ return{subject,grade:+m[2],diff:+m[3],count:+m[4],type:{m:"mc",f:"fill",p:"match",o:"order",g:"pic",s:"short",x:"mixed"}[m[5].toLowerCase()],seed:body+"-"+m[7],code:body+"-"+m[7]};
 }
 
 /* ---- 5. Profiles migration (pure) ---- */
