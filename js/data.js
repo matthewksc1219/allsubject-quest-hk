@@ -6,11 +6,11 @@ const SUBJECTS=[
 {id:"math",icon:"🔢",color:"#047857",soft:"#ecfdf5",name:{hant:"數學",hans:"数学",en:"Mathematics"},desc:"數・形・量度・數據"},
 {id:"sci",icon:"🔬",color:"#0e7490",soft:"#ecfeff",name:{hant:"小學科學",hans:"小学科学",en:"Primary Science"},desc:"生命・物質・地球・工程"},
 {id:"hum",icon:"🏛️",color:"#b45309",soft:"#fffbeb",name:{hant:"小學人文",hans:"小学人文",en:"Primary Humanities"},desc:"健康・社會・國家・世界"},
-{id:"gs",icon:"🌏",color:"#65a30d",soft:"#f7fee7",name:{hant:"常識（過渡）",hans:"常识（过渡）",en:"General Studies"},desc:"2025/26起分拆科學/人文，2027/28全面"},
-{id:"pth",icon:"🗣️",color:"#c026d3",soft:"#fdf4ff",name:{hant:"普通話",hans:"普通话",en:"Putonghua"},desc:"拼音・聲調・會話"},
+{id:"gs",icon:"🌏",color:"#4d7c0f",soft:"#f7fee7",name:{hant:"常識（過渡）",hans:"常识（过渡）",en:"General Studies"},desc:"2025/26起分拆科學/人文，2027/28全面"},
+{id:"pth",icon:"🗣️",color:"#a21caf",soft:"#fdf4ff",name:{hant:"普通話",hans:"普通话",en:"Putonghua"},desc:"拼音・聲調・會話"},
 {id:"mus",icon:"🎵",color:"#7c3aed",soft:"#f5f3ff",name:{hant:"音樂",hans:"音乐",en:"Music"},desc:"節奏・音高・欣賞"},
-{id:"art",icon:"🎨",color:"#db2777",soft:"#fdf2f8",name:{hant:"視覺藝術",hans:"视觉艺术",en:"Visual Arts"},desc:"色彩・線條・創作"},
-{id:"pe",icon:"🏃",color:"#ea580c",soft:"#fff7ed",name:{hant:"體育",hans:"体育",en:"Physical Education"},desc:"體適能・球類・安全"},
+{id:"art",icon:"🎨",color:"#be185d",soft:"#fdf2f8",name:{hant:"視覺藝術",hans:"视觉艺术",en:"Visual Arts"},desc:"色彩・線條・創作"},
+{id:"pe",icon:"🏃",color:"#c2410c",soft:"#fff7ed",name:{hant:"體育",hans:"体育",en:"Physical Education"},desc:"體適能・球類・安全"},
 {id:"stem",icon:"💻",color:"#334155",soft:"#f1f5f9",name:{hant:"資訊科技 / STEM",hans:"信息科技 / STEM",en:"IT / STEM"},desc:"編程・網絡安全・設計"}];
 // notes: [band,title,points,example,mistake,memory,selfQ,selfA]
 const NOTES={

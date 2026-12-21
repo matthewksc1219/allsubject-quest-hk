@@ -67,7 +67,7 @@ ok(rep.includes("唔排名")&&rep.includes("下一步")&&!rep.includes("診斷�
 ok(core.seqCorrect(["草","蚱蜢"],["草","蚱蜢"])&&!core.seqCorrect(["蚱蜢","草"],["草","蚱蜢"]),"seq game logic");
 ok(core.estimateBand(36)==="少過 50"&&core.estimateBand(80)==="50 至 99"&&core.estimateBand(150)==="100 至 499","estimate game logic");
 // version
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.2.0","version 1.2.0");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.3.0","version 1.3.0");
 
 // ---- v1.2 ----
 const V12=require("../js/v12.js");
@@ -133,8 +133,45 @@ for(const l of["hans","en"])ok(Object.keys(V12.I18N3.hant).every(k=>V12.I18N3[l]
 for(const f of["index.html","sw.js","README.md"]){const txt=fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
  ok(!/PrimaryQuest|小學全科學習站/.test(txt),f+" old name zero")}
 
+
+// ---- v1.3 layout design ----
+const V13=require("../js/v13.js");
+ok(V13.normalizeUI13(null).layout==="map","ui13 default map");
+ok(V13.normalizeUI13({layout:"big",theme:"eye",role:"teacher"}).theme==="eye","ui13 keep valid");
+ok(V13.normalizeUI13({layout:"x",theme:"y",role:"z"}).layout==="map","ui13 invalid falls back");
+ok(V13.normalizeUI13({mascot:false}).mascot===false,"ui13 mascot off kept");
+ok(V13.mascotVisible({mascot:true},{profiles:[]})===true,"mascot visible default");
+ok(V13.mascotVisible({mascot:false},{profiles:[]})===false,"mascot off hidden");
+ok(V13.mascotVisible({mascot:true},{lowStim:true})===false,"mascot low-stim auto hide");
+ok(V13.mascotVisible({mascot:true},{profiles:["quiet"]})===false,"mascot quiet auto hide");
+ok(V13.seasonOf(new Date("2026-01-15")).id==="newyear","season new year");
+ok(V13.seasonOf(new Date("2026-04-05")).id==="easter","season easter");
+ok(V13.seasonOf(new Date("2026-08-01")).id==="summer","season summer");
+ok(V13.subjectDash({checked:0,total:6}).level==="notStarted","dash not started");
+ok(V13.subjectDash({checked:2,total:6}).level==="practising","dash practising");
+ok(V13.subjectDash({checked:5,total:6}).level==="steady","dash steady");
+ok(V13.subjectDash({checked:3,total:6}).pct===50,"dash pct");
+// contrast: theme ink/muted on bg >=4.5; subject color on soft >=4.5; white on subject >=4.5
+for(const th in V13.THEME13_COLORS){const c=V13.THEME13_COLORS[th];
+ ok(V13.contrastRatio(c.ink,c.bg)>=4.5,"theme "+th+" ink contrast "+V13.contrastRatio(c.ink,c.bg).toFixed(2));
+ ok(V13.contrastRatio(c.muted,c.bg)>=4.5,"theme "+th+" muted contrast "+V13.contrastRatio(c.muted,c.bg).toFixed(2));
+ ok(V13.contrastRatio(c.ink,c.card)>=4.5,"theme "+th+" ink on card");}
+for(const s of SUBJECTS){
+ ok(V13.contrastRatio(s.color,s.soft)>=4.5,s.id+" color on soft "+V13.contrastRatio(s.color,s.soft).toFixed(2));
+ ok(V13.contrastRatio("#ffffff",s.color)>=4.5,s.id+" white on color "+V13.contrastRatio("#ffffff",s.color).toFixed(2));}
+for(const l of["hans","en"])ok(Object.keys(V13.I18N4.hant).every(k=>V13.I18N4[l][k]),"i18n4 "+l+" complete");
+const css13=fs.readFileSync(new URL("../css/styles.css",import.meta.url),"utf8");
+for(const needle of[".islandWrap",".subjDash","theme-eye","theme-dark","theme-contrast","layout-big","orientation:landscape","#mascotBubble",".exBox"])
+ ok(css13.includes(needle),"css v1.3 "+needle);
+const app13=fs.readFileSync(new URL("../js/app13.js",import.meta.url),"utf8");
+ok(!/https?:\/\//.test(app13.replace(/\/\/[^\n]*/g,"")),"app13 no external urls");
+ok(app13.includes("mascotSVG")&&app13.includes("islandMapHTML"),"app13 mascot+map present");
+const idx13=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.3.0"),"index v1.3 wired");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.3.0","version 1.3.0");
+
 // no ads / secrets scan
-const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/core.js","css/styles.css"];
+const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/core.js","css/styles.css"];
 for(const f of files){const txt=fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
  ok(!/adsbygoogle|googletagmanager|doubleclick/i.test(txt),f+" no ad code");
  ok(!/sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}/.test(txt),f+" no secret pattern")}
