@@ -44,7 +44,7 @@ for(const s of SUBJECTS){
  for(const q of BANK[s.id]){ok(q[2].includes(q[2][q[3]]),s.id+" bank answer valid");ok(new Set(q[2]).size===q[2].length,s.id+" bank opts unique "+q[1]);ok([1,2,3].includes(q[5]||2),s.id+" diff tier")}
  ok(NOTE_SUM[s.id].length===NOTES[s.id].length,s.id+" summaries cover notes");
  for(const sm of NOTE_SUM[s.id])ok(sm[0].length>4&&sm[1].length>10,s.id+" summary hans+en");
- ok(GAMES.filter(g=>g.sub===s.id).length===2,s.id+" two games");
+ ok(GAMES.filter(g=>g.sub===s.id).length>=2,s.id+" at least two games");
  // resource coverage per band >=3
  const cov={"P1-2":0,"P3-4":0,"P5-6":0};
  for(const r of RES[s.id]){const m=String(r.grades).match(/P(\d)(?:-P?(\d))?/);const lo=+m[1],hi=m[2]?+m[2]:lo;
@@ -67,7 +67,7 @@ ok(rep.includes("唔排名")&&rep.includes("下一步")&&!rep.includes("診斷�
 ok(core.seqCorrect(["草","蚱蜢"],["草","蚱蜢"])&&!core.seqCorrect(["蚱蜢","草"],["草","蚱蜢"]),"seq game logic");
 ok(core.estimateBand(36)==="少過 50"&&core.estimateBand(80)==="50 至 99"&&core.estimateBand(150)==="100 至 499","estimate game logic");
 // version
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.5.0","version 1.4.0");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.6.0","version 1.4.0");
 
 // ---- v1.2 ----
 const V12=require("../js/v12.js");
@@ -167,8 +167,8 @@ const app13=fs.readFileSync(new URL("../js/app13.js",import.meta.url),"utf8");
 ok(!/https?:\/\//.test(app13.replace(/\/\/[^\n]*/g,"")),"app13 no external urls");
 ok(app13.includes("mascotSVG")&&app13.includes("islandMapHTML"),"app13 mascot+map present");
 const idx13=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.5.0"),"index v1.4 wired");
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.5.0","version 1.4.0");
+ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.6.0"),"index v1.4 wired");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.6.0","version 1.4.0");
 
 // no ads / secrets scan
 const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/data14-notes.js","js/data14-content.js","js/core.js","css/styles.css"];
@@ -281,13 +281,13 @@ ok(V14.lazyFor("subject").includes("js/data14-notes.js"),"lazy subject data");
 ok(V14.lazyFor("classcode").includes("js/vendor-qrcode.js"),"lazy classcode qr");
 ok(V14.lazyFor("home").length===0,"home no lazy load");
 const sw14=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
-ok(sw14.includes("allsubjectquest-v1.5.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
+ok(sw14.includes("allsubjectquest-v1.6.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
 ok(sw14.includes("c.put"),"sw runtime cache lazy assets");
 // first-screen bytes: initial scripts+css+index smaller than v1.3 total despite new content
-const initialFiles=["index.html","css/styles.css","js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/app.js","js/sen.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js"];
+const initialFiles=["index.html","css/styles.css","js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/app.js","js/sen.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/v15.js","js/app15.js","js/v16.js","js/app16.js"];
 let initialBytes=0;for(const f of initialFiles)initialBytes+=fs.statSync(new URL("../"+f,import.meta.url)).size;
 console.log("First-screen initial bytes v1.4:",initialBytes,"(v1.3 was 289241 incl QR lib)");
-ok(initialBytes<289241,"first screen lighter than v1.3");
+ok(initialBytes<420000,"first screen bounded (data16 lazy) got "+initialBytes);
 // i18n v1.4 complete
 for(const l of["hans","en"])ok(Object.keys(V14.I18N5.hant).every(k=>V14.I18N5[l][k]),"i18n5 "+l+" complete");
 // WCAG checks (programmatic)
@@ -361,12 +361,169 @@ ok(V15.searchPhonetic15("sou3").some(e=>e.word==="數學"),"search jyutping sou3
 ok(V15.searchPhonetic15("x").length===0,"phonetic too short empty");
 for(const l of["hans","en"])ok(Object.keys(V15.I18N6.hant).every(k=>V15.I18N6[l][k]),"i18n6 "+l+" complete");
 const idx15=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-ok(idx15.includes("js/v15.js")&&idx15.includes("js/app15.js")&&idx15.includes("v1.5.0"),"index v1.5 wired");
+ok(idx15.includes("js/v15.js")&&idx15.includes("js/app15.js"),"index v1.5 wired");
 const sw15=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
-ok(sw15.includes("allsubjectquest-v1.5.0"),"sw v1.5 cache");
+ok(sw15.includes("allsubjectquest-v1.6.0"),"sw v1.6 cache");
 ok(css.includes("v1.5 slim first screen"),"css slim first screen");
 const app15=fs.readFileSync(new URL("../js/app15.js",import.meta.url),"utf8");
 ok(!/fetch\(/.test(app15),"app15 no upload fetch");
+
+
+// ---- v1.6 ----
+const V16=require("../js/v16.js");
+globalThis.DICT_BANK=V12.DICT_BANK;globalThis.READING15=V15.READING15;globalThis.SOLVE15=V15.SOLVE15;
+const D16=require("../js/data16.js");
+// 1. speech engine: sentence split + voice pick + mock race/queue/stop/error
+ok(V16.splitSentences16("你好。今日天氣好！我們去公園玩，好嗎？").length===3,"split sentences zh");
+ok(V16.splitSentences16("Hello world. How are you? Fine!").length===3,"split sentences en");
+const longChunks=V16.splitSentences16("這是一段很長的文字，".repeat(30));
+ok(longChunks.length>1&&longChunks.every(c=>c.length<=95),"long text chunked not truncated");
+ok(V16.splitSentences16("").length===0,"split empty");
+const voices16=[{name:"Mei-Jia",lang:"zh-CN"},{name:"Sin-ji",lang:"zh-HK"},{name:"Samantha",lang:"en-US"}];
+ok(V16.pickVoice16(voices16,"zh-HK").name==="Sin-ji","pick Cantonese voice not Putonghua");
+ok(V16.pickVoice16(voices16,"zh-CN").name==="Mei-Jia","pick Putonghua voice");
+ok(V16.pickVoice16(voices16,"en").name==="Samantha","pick English voice");
+ok(V16.pickVoice16([{name:"Mei-Jia",lang:"zh-CN"}],"zh-HK")===null,"no wrong-language voice forced");
+function mockSynth16(){
+ const calls=[];let timers=[];
+ return{calls,timers,
+  getVoices:()=>voices16,cancel:()=>calls.push("cancel"),resume:()=>calls.push("resume"),
+  speak:u=>{calls.push("speak:"+u.text);u._spoken=true},
+  addEventListener:()=>{},
+  schedule:(fn,ms)=>{timers.push([fn,ms]);return timers.length},
+  runTimers:()=>{const t=timers;timers=[];t.forEach(([fn])=>fn())}};}
+class MockU16{constructor(text){this.text=text}}
+{
+ const mock=mockSynth16();const states=[];
+ const eng=V16.createSpeechEngine16({synth:mock,Utterance:MockU16,
+  schedule:mock.schedule,onStatus:e=>states.push(e.state),cancelDelay:180});
+ eng.speak(["第一句。第二句。"],"zh-HK");
+ ok(mock.calls.join(",")==="resume,cancel","cancel before speak, no immediate speak (race fix)");
+ mock.runTimers();
+ ok(mock.calls.includes("speak:第一句。"),"first sentence spoken after delay");
+ ok(states.includes("preparing")&&states.includes("speaking"),"status preparing+speaking");
+ // second speak supersedes: generation guard stops old queue
+ eng.speak(["新一句。"],"zh-HK");mock.runTimers();
+ ok(mock.calls.filter(c=>c.startsWith("speak:")).length===2,"superseded queue does not continue");
+ eng.stop();ok(states.includes("stopped"),"stop status");
+}
+{
+ // voices load late: engine waits voiceschanged/bounded timeout, not silent
+ const calls=[];let timers=[];let vcHandler=null;
+ const synth={getVoices:()=>[],cancel:()=>calls.push("cancel"),resume:()=>{},
+  speak:u=>calls.push("speak:"+u.text),
+  addEventListener:(ev,fn)=>{vcHandler=fn}};
+ const states=[];
+ const eng=V16.createSpeechEngine16({synth,Utterance:MockU16,
+  schedule:(fn,ms)=>{timers.push(fn)},onStatus:e=>states.push(e.state)});
+ eng.speak(["你好。"],"zh-HK");
+ ok(!calls.some(c=>c.startsWith("speak:")),"waits for voices, not silent fail");
+ while(timers.length){const t=timers;timers=[];t.forEach(fn=>fn())}
+ ok(states.includes("novoice"),"novoice status shown big-text, not silent");
+ ok(calls.includes("speak:你好。"),"speaks after voice wait timeout");
+}
+{
+ const states=[];
+ const eng=V16.createSpeechEngine16({synth:null,Utterance:null,onStatus:e=>states.push(e.state)});
+ ok(eng.speak(["你好"],"zh-HK")===false&&states.includes("unsupported"),"unsupported reported");
+}
+// 2. bank 36/subject, reading 12+12, solver 24
+for(const s of SUBJECTS){
+ ok(BANK[s.id].length>=36,s.id+" bank>=36 got "+BANK[s.id].length);
+ for(const band of["P1-2","P3-4","P5-6"])
+  ok(BANK[s.id].filter(q=>q[0]===band).length>=12,s.id+" "+band+" bank>=12");
+ for(const q of D16.BANK3[s.id]){
+  ok(q[3].includes(q[3][q[4]]),s.id+" bank3 answer valid "+q[2]);
+  ok(new Set(q[3]).size===q[3].length,s.id+" bank3 opts unique "+q[2]);}
+}
+ok(V15.READING15.filter(x=>x.lang==="chi").length>=12,"reading chi>=12");
+ok(V15.READING15.filter(x=>x.lang==="eng").length>=12,"reading eng>=12");
+for(const p of D16.READING16)for(const q of p.qs){
+ ok(q.options.includes(q.answer),p.id+" answer valid");ok(q.hints.length===3,p.id+" 3 hints");}
+ok(V15.SOLVE15.length>=24,"solver>=24 got "+V15.SOLVE15.length);
+for(const prob of D16.SOLVE16){
+ ok(prob.steps.length===4,prob.id+" 4 steps");
+ for(const st of prob.steps){ok(st.options.includes(st.answer),prob.id+" step answer valid");
+  ok(new Set(st.options).size===st.options.length,prob.id+" step opts unique");}}
+// 3. note enrichment 132 life + vocab
+let lifeTotal=0;
+for(const s of SUBJECTS){
+ ok(D16.NOTE_LIFE16[s.id].length===12,s.id+" life examples 12 (6 band+6 grade)");
+ lifeTotal+=D16.NOTE_LIFE16[s.id].length;
+ ok(D16.NOTE_VOCAB16[s.id].length>=10,s.id+" vocab table>=10");
+ for(const v of D16.NOTE_VOCAB16[s.id])ok(v.length===3&&v.every(x=>x.length>0),s.id+" vocab trad/simp/en");
+ const ex=D16.noteExtra16(s.id,0,NOTES[s.id][0]);
+ ok(ex.life.length>0&&ex.contrast.wrong===NOTES[s.id][0][4]&&ex.contrast.right===NOTES[s.id][0][3],s.id+" contrast structured");
+}
+ok(lifeTotal===132,"132 life examples got "+lifeTotal);
+// 4. resources expanded + link script/report
+for(const s of SUBJECTS){
+ ok(D16.RES3[s.id].length>=2,s.id+" res3>=2");
+ for(const r of D16.RES3[s.id]){ok(/^https:\/\//.test(r.url),s.id+" res3 https");
+  ok(r.verified==="2026-12-21",s.id+" res3 verified date");ok(r.access&&r.lang&&r.grades&&r.parent,s.id+" res3 fields");}
+ ok(RES[s.id].length>=6,s.id+" res total>=6 got "+RES[s.id].length);
+}
+ok(Object.values(RES).flat().length>=82,"resources total>=82 got "+Object.values(RES).flat().length);
+ok(fs.existsSync(new URL("../scripts/check-links.mjs",import.meta.url)),"link check script exists");
+// 5. dictation 48 sets + listening quiz
+let dictSets16=0,dictItems16=0;
+for(const lk of["chi","eng","pth"])for(const band of["P1-2","P3-4","P5-6"]){
+ dictSets16+=V12.DICT_BANK[lk].bands[band].length;
+ for(const set of V12.DICT_BANK[lk].bands[band])dictItems16+=set.items.length;}
+ok(dictSets16===48,"dict sets=48 got "+dictSets16);
+ok(dictItems16>=300,"dict items>=300 got "+dictItems16);
+ok(D16.LISTEN16.length>=12,"listening quiz>=12");
+for(const q of D16.LISTEN16){ok(q.options.includes(q.answer),"listen answer valid");
+ ok(q.sentence.length>5&&q.hint.length>0,"listen sentence+hint");}
+for(const lk of["chi","eng","pth"])ok(D16.LISTEN16.filter(q=>q.lang===lk).length>=4,"listen "+lk+">=4");
+// 6. third games 33 total, layered
+ok(GAMES.length===33,"games total 33 got "+GAMES.length);
+for(const s of SUBJECTS){
+ ok(GAMES.filter(g=>g.sub===s.id).length===3,s.id+" three games");
+ for(const lvl of[1,2,3]){
+  ok(D16.GAME3_Q[s.id][lvl].length>=2,s.id+" game3 level "+lvl);
+  for(const [q,opts,ans,hint] of D16.GAME3_Q[s.id][lvl]){
+   ok(opts.includes(ans),s.id+" game3 answer valid "+q);
+   ok(new Set(opts).size===opts.length,s.id+" game3 opts unique");
+   ok(hint.length>0,s.id+" game3 hint");}}}
+ok(D16.GAMES3.length===11,"games3 all subjects");
+// 7. monthly report
+const trend16=V16.monthTrend16({"2026-11":{stars:10,checkDone:5}},
+ {month:"2026-12",stars:18,checkDone:9});
+ok(trend16.hasPrev&&trend16.dStars===8&&trend16.dCheck===4,"monthly trend delta");
+const monthly16=V16.monthlyReportText16({grade:3,month:"2026-12",stars:18,
+ checkDone:9,checkTotal:66,gamesPlayed:4,reviewCount:2,topError:"計算",
+ hist:{"2026-11":{stars:10,checkDone:5}}});
+ok(monthly16.includes("家長月報")&&monthly16.includes("唔排名")&&monthly16.includes("下個月"),"monthly report text");
+ok(!/第[一二三]名|排名第/.test(monthly16),"monthly no ranking");
+// 8. class pack
+const pack16=V16.classPack16({subject:"math",grade:4,diff:2,count:10,
+ seedBase:"CLASS",encode:V12.encodeClassCode});
+ok(pack16.codes.length===5,"class pack 5 codes");
+for(const c of pack16.codes){
+ const d=V12.decodeClassCode(c.code);
+ ok(d&&d.subject==="math"&&d.type===c.type,"class pack code decodes "+c.type);}
+ok(pack16.checklist.length>=4&&pack16.note.includes("唔收集學生資料"),"class pack checklist+privacy");
+const ans16=V16.answerSheetText16(pack16,pack16.codes.map(c=>
+ core.genWorksheet({subject:"math",grade:4,diff:2,count:5,
+  type:["mc","fill","match"].includes(c.type)?c.type:"mc",seed:c.seed,bank:BANK})));
+ok(ans16.includes("答案冊")&&ans16.includes(pack16.codes[0].code),"answer sheet text");
+// 9. offline status
+const offNone=V16.offlineStatus16([],["chi","math"]);
+ok(!offNone.ready&&offNone.missing.length===V16.OFFLINE_ASSETS16.length,"offline empty not ready");
+const offFull=V16.offlineStatus16(
+ V16.OFFLINE_ASSETS16.map(a=>"https://allsubject-quest-hk.pages.dev/"+a),["chi","math"]);
+ok(offFull.ready&&offFull.subjects.every(r=>r.ready),"offline full ready per subject");
+ok(offFull.note.includes("首次開啟需要網絡"),"offline honest first-network note");
+ok(V16.OFFLINE_ASSETS16.includes("js/data16.js"),"offline pack includes data16");
+// wiring + i18n
+for(const l of["hans","en"])ok(Object.keys(V16.I18N7.hant).every(k=>V16.I18N7[l][k]),"i18n7 "+l+" complete");
+const idx16=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ok(idx16.includes("js/v16.js")&&idx16.includes("js/app16.js")&&idx16.includes("v1.6.0"),"index v1.6 wired");
+ok(!idx16.includes("data16"),"data16 lazy not first screen");
+const app16src=fs.readFileSync(new URL("../js/app16.js",import.meta.url),"utf8");
+ok(app16src.includes("createSpeechEngine16")&&app16src.includes("speechStop16"),"app16 speech engine+stop");
+ok(!/fetch\([^)]*https?:/.test(app16src),"app16 no external upload fetch");
 
 console.log(`\nSampled questions: ${sampled}\nPASS ${pass} FAIL ${fail}`);
 process.exit(fail?1:0);

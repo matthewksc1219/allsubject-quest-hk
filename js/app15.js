@@ -230,7 +230,7 @@ async function bindBackup15(m){
   const data=makeBackup15(storageObj15());
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="allsubjectquest-backup-v1.5.0.json";a.click()};
+  a.download="allsubjectquest-backup-v1.6.0.json";a.click()};
  let pending15=null;
  m.querySelector("#previewImport15").onclick=()=>{
   pending15=parseBackupQR15(m.querySelector("#importText15").value);
@@ -319,7 +319,7 @@ if(ub)new MutationObserver(()=>{
  if(ub.hidden||ub.querySelector("#updClose15"))return;
  const c=document.createElement("button");c.id="updClose15";c.className="secondary";
  c.textContent="✕";c.setAttribute("aria-label",t("updateClose"));
- c.onclick=()=>{ub.hidden=true;store.set("skipVersion","1.5.0")};
+ c.onclick=()=>{ub.hidden=true;store.set("skipVersion","1.6.0")};
  ub.appendChild(c);
 }).observe(ub,{childList:true,attributes:true,attributeFilter:["hidden"]});
 /* nav completeness guard: renderHead() rebuilds base nav on star gain,

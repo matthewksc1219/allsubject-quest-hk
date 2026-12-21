@@ -357,3 +357,8 @@ body.theme-dark .picQ svg{background:#f8fafc}
  body.sen-bigbtn .islandDesc{display:block}
 }
 @media print{#printArea{margin:0 6mm}}
+/* v1.6 overflow guard: long select options must not widen page */
+.row label{min-width:0;max-width:100%}
+label select{width:100%;box-sizing:border-box}
+#dictBankSel{max-width:calc(100vw - 64px)}
+#speechBar16 button{flex:none}

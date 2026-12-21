@@ -100,7 +100,7 @@ function win(el,g,msg){el.querySelector(".gfb").innerHTML=`<div class="feedback"
 function gentle(el){el.querySelector(".gfb").innerHTML=`<div class="feedback gentle">${t("tryagain")}</div>`}
 function choiceGame(el,g,q,opts,ans){gameShell(el,g,`<p><b>${esc(q)}</b></p>`+shuffle(opts,Math.random).map(o=>`<button class="opt gopt" data-v="${esc(o)}">${esc(o)}</button>`).join(""));
  el.querySelectorAll(".gopt").forEach(b=>b.onclick=()=>b.dataset.v===ans?win(el,g):gentle(el));}
-function renderGames(m){m.innerHTML=`<h2>🎮 ${t("games")}</h2><p>${t("games2Note")}，按科目顏色分類。唔限時、唔排名、唔扣星。</p><div class="grid">${GAMES.map(g=>{const s=sub(g.sub);return`<button class="card" style="--c:${s.color};--soft:${s.soft}" data-game="${g.id}"><span class="tag">${s.icon} ${esc(s.name[lang])}</span><h3>🎮 ${esc(g.name)}</h3><p>${esc(g.how)}</p></button>`}).join("")}</div><div id="gameArea"></div>`;
+function renderGames(m){m.innerHTML=`<h2>🎮 ${t("games")}</h2><p>${t("games3Note")}，按科目顏色分類。唔限時、唔排名、唔扣星。</p><div class="grid">${GAMES.map(g=>{const s=sub(g.sub);return`<button class="card" style="--c:${s.color};--soft:${s.soft}" data-game="${g.id}"><span class="tag">${s.icon} ${esc(s.name[lang])}</span><h3>🎮 ${esc(g.name)}</h3><p>${esc(g.how)}</p></button>`}).join("")}</div><div id="gameArea"></div>`;
  $$("[data-game]").forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.game);logRecent(g.name);renderGame($("#gameArea"),g);$("#gameArea").scrollIntoView()});}
 function renderGame(el,g){if(g.id.startsWith("g2-"))return renderGame2(el,g);
  const R=Math.random;
@@ -298,5 +298,5 @@ if(params.get("sub")){curSub=params.get("sub");view="subject";curTab=params.get(
 render();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* gentle update check (silent offline) */
-fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.version&&v.version!=="1.5.0"&&store.get("skipVersion","")!==v.version){const bar=$("#updateBar");bar.hidden=false;bar.innerHTML=`<span>${t("updateAvail")} v${esc(v.version)}</span><button id="updNow">${t("updateNow")}</button><button class="secondary" id="updLater">${t("later")}</button>`;
+fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.version&&v.version!=="1.6.0"&&store.get("skipVersion","")!==v.version){const bar=$("#updateBar");bar.hidden=false;bar.innerHTML=`<span>${t("updateAvail")} v${esc(v.version)}</span><button id="updNow">${t("updateNow")}</button><button class="secondary" id="updLater">${t("later")}</button>`;
  $("#updNow").onclick=()=>location.reload();$("#updLater").onclick=()=>{store.set("skipVersion",v.version);bar.hidden=true}}}).catch(()=>{});
