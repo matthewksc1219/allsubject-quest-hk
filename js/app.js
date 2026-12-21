@@ -28,7 +28,7 @@ function renderHead(){
  const ms=$("#modeSel");ms.innerHTML=`<option value="normal" ${mode==="normal"?"selected":""}>${t("normal")}</option><option value="advanced" ${mode==="advanced"?"selected":""}>${t("advanced")}</option>`;
  $("#langSel").value=lang;$("#offlineNote").textContent=t("offline");$("#freeNote").textContent=t("free");
  $("#starsLine").textContent="⭐ "+t("stars")+"："+stars;
- const nav=[["home","🏠 "+t("home")],["games","🎮 "+t("games")],["dict","✍️ "+t("dict")],["ai","🤖 "+t("ai")],["parent","👨‍👩‍👧 "+t("parent")],["search","🔍 "+t("search")],["settings","⚙️ "+t("settings")]];
+ const nav=[["home","🏠 "+t("home")],["plan","🗓️ "+t("plan")],["games","🎮 "+t("games")],["dict","✍️ "+t("dict")],["ai","🤖 "+t("ai")],["parent","👨‍👩‍👧 "+t("parent")],["search","🔍 "+t("search")],["settings","⚙️ "+t("settings")]];
  $("#mainNav").innerHTML=nav.map(([v,l])=>`<button data-view="${v}" ${view===v?'aria-current="page"':""}>${l}</button>`).join("");
  $$("#mainNav button").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
  document.body.classList.toggle("big",store.get("bigFont",false));
@@ -43,6 +43,7 @@ function render(){renderHead();const m=$("#main");
   $("#heroGames").onclick=()=>{view="games";render()};$("#heroDict").onclick=()=>{view="dict";render()};$("#heroMood").onclick=()=>{view="sen";render()};
   $$("[data-sub]").forEach(b=>b.onclick=()=>{curSub=b.dataset.sub;curTab="notes";view="subject";logRecent(sub(curSub).name[lang]);render()});}
  else if(view==="subject")renderSubject(m);
+ else if(view==="plan")renderPlan(m);
  else if(view==="games")renderGames(m);
  else if(view==="dict")renderDict(m);
  else if(view==="ai")renderAI(m);
@@ -54,7 +55,7 @@ function render(){renderHead();const m=$("#main");
 function renderSubject(m){const s=sub(curSub);const band=bandOf(grade);
  const tabs=[["notes","📒 "+t("notes")],["checklist","✅ "+t("checklist")],["worksheet","📝 "+t("worksheet")],["resources","🌐 "+t("resources")],["game","🎮 "+t("play")]];
  let body="";
- if(curTab==="notes"){body=NOTES[curSub].filter(n=>n[0]===band).concat(NOTES[curSub].filter(n=>n[0]!==band)).map(n=>`<article class="note" style="--c:${s.color}"><span class="tag" style="--c:${s.color};--soft:${s.soft}">${n[0]}</span> <button class="secondary favBtn" data-fav="${esc(s.name[lang]+'：'+n[1])}">⭐ ${t("fav")}</button><h3>${esc(n[1])}</h3><p>${esc(n[2])}</p><p><b>${t("example")}：</b>${esc(n[3])}</p><p><b>${t("mistake")}：</b>${esc(n[4])}</p><p><b>${t("memory")}：</b>${esc(n[5])}</p><p><b>${t("selftest")}：</b>${esc(n[6])} <button class="secondary showAns">${t("showAns")}</button> <span hidden>${esc(n[7])}</span></p><button class="secondary readNote" data-text="${esc(n[1]+'。'+n[2])}">🔊 ${t("listen")}</button></article>`).join("")}
+ if(curTab==="notes"){body=NOTES[curSub].filter(n=>n[0]===band).concat(NOTES[curSub].filter(n=>n[0]!==band)).map(n=>`<article class="note" style="--c:${s.color}"><span class="tag" style="--c:${s.color};--soft:${s.soft}">${n[0]}</span> <button class="secondary favBtn" data-fav="${esc(s.name[lang]+'：'+n[1])}">⭐ ${t("fav")}</button><h3>${esc(n[1])}</h3><p>${esc(n[2])}</p><p><b>${t("example")}：</b>${esc(n[3])}</p><p><b>${t("mistake")}：</b>${esc(n[4])}</p><p><b>${t("memory")}：</b>${esc(n[5])}</p><p><b>${t("selftest")}：</b>${esc(n[6])} <button class="secondary showAns">${t("showAns")}</button> <span hidden>${esc(n[7])}</span></p>${lang!=="hant"&&NOTE_SUM[curSub]?`<p class="feedback gentle">📝 ${t("summaryNote")}：${esc(NOTE_SUM[curSub][NOTES[curSub].indexOf(n)][lang==="hans"?0:1])}</p>`:""}<button class="secondary makeFlash" data-i="${NOTES[curSub].indexOf(n)}">🃏 ${t("makeFlash")}</button> <button class="secondary readNote" data-text="${esc(n[1]+'。'+n[2])}">🔊 ${t("listen")}</button></article>`).join("")}
  else if(curTab==="checklist"){const prog=store.get("check",{});body=NOTES[curSub].map((n,i)=>{const k=curSub+"_"+i;return`<div class="q"><label><input type="checkbox" class="chk" data-k="${k}" ${prog[k]?"checked":""} style="width:28px;height:28px"> <b>${esc(n[1])}</b>（${n[0]}）— ${esc(n[2])}</label></div>`}).join("")+`<button id="parentSummaryBtn">👨‍👩‍👧 ${t("summary")}</button>`}
  else if(curTab==="worksheet"){body=`<div class="q"><div class="row"><label>${t("difficulty")}<select id="wsDiff"><option value="1">${t("easy")}</option><option value="2">${t("mid")}</option><option value="3">${t("hard")}</option></select></label>
  <label>${t("count")}<select id="wsCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
@@ -62,19 +63,20 @@ function renderSubject(m){const s=sub(curSub);const band=bandOf(grade);
  <label>${t("seed")}<input id="wsSeed" value="PQ-${Date.now().toString(36)}"></label></div>
  <div class="row"><button id="wsGen">${t("generate")}</button><button class="secondary" id="wsPrint">🖨️ ${t("print")}</button><button class="secondary" id="wsPrintAns">🖨️ ${t("answers")}</button></div><div id="wsArea"></div></div>`}
  else if(curTab==="resources"){body=RES[curSub].map(r=>`<article class="note" style="--c:${s.color}"><span class="tag" style="--c:${s.color};--soft:${s.soft}">${esc(r.type)}</span><h3><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a></h3><p>${t("access")}：${esc(r.access)}・${t("lang")}：${esc(r.lang)}・${t("grades")}：${esc(r.grades)}・${t("verified")}：${r.verified}</p><p>${t("parentTip")}：${esc(r.parent)}</p></article>`).join("")}
- else if(curTab==="game"){body=`<div id="gameArea"></div>`}
+ else if(curTab==="game"){body=`<div class="row">${GAMES.filter(g=>g.sub===curSub).map(g=>`<button class="secondary subGame" data-game="${g.id}">🎮 ${esc(g.name)}</button>`).join("")}</div><div id="gameArea"></div>`}
  m.innerHTML=`<button class="secondary" id="backBtn">← ${t("back")}</button><h2 style="color:${s.color}">${s.icon} ${esc(s.name[lang])} <span class="tag" style="--c:${s.color};--soft:${s.soft}">P${grade}・${band}</span></h2>
  ${curSub==="gs"?'<p class="feedback gentle">常識科過渡期：2025/26 學年起小一及小四分拆為小學科學與小學人文，2027/28 全面推行至所有級別。學校安排以校方公布為準。</p>':""}
  <div class="tabs" role="tablist">${tabs.map(([id,l])=>`<button role="tab" data-tab="${id}" aria-selected="${curTab===id}" style="--c:${s.color}">${l}</button>`).join("")}</div>${body}`;
  $("#backBtn").onclick=()=>{view="home";render()};
  $$("[data-tab]").forEach(b=>b.onclick=()=>{curTab=b.dataset.tab;render()});
  $$(".showAns").forEach(b=>b.onclick=()=>{b.nextElementSibling.hidden=false;addStar(1)});
+ $$(".makeFlash").forEach(b=>b.onclick=()=>{const n=NOTES[curSub][+b.dataset.i];addReview({front:s.name[lang]+"："+n[1]+" — "+n[6],back:n[7]+"。"+n[2],src:"note"});b.textContent="🃏 "+t("done")});
  $$(".readNote").forEach(b=>b.onclick=()=>speakQueue([b.dataset.text],curSub==="eng"?"en":curSub==="pth"?"zh-CN":"zh-HK"));
  $$(".favBtn").forEach(b=>b.onclick=()=>{let f=store.get("favs",[]);if(!f.includes(b.dataset.fav))f.push(b.dataset.fav);store.set("favs",f);b.textContent="⭐ "+t("done")});
  $$(".chk").forEach(c=>c.onchange=()=>{let p=store.get("check",{});p[c.dataset.k]=c.checked;store.set("check",p);if(c.checked)addStar(1)});
  const ps=$("#parentSummaryBtn");if(ps)ps.onclick=()=>{view="parent";render()};
  if(curTab==="worksheet")setupWorksheet(s);
- if(curTab==="game")renderGame($("#gameArea"),GAMES.find(g=>g.sub===curSub));
+ if(curTab==="game"){renderGame($("#gameArea"),GAMES.find(g=>g.sub===curSub));$$(".subGame").forEach(b=>b.onclick=()=>renderGame($("#gameArea"),GAMES.find(g=>g.id===b.dataset.game)))}
 }
 let currentWS=[];
 function setupWorksheet(s){
@@ -82,7 +84,7 @@ function setupWorksheet(s){
   $("#wsArea").innerHTML=currentWS.map((q,i)=>`<div class="q"><p><b>${i+1}.</b> ${esc(q.q)}</p>${q.options?q.options.map(o=>`<button class="opt" data-q="${i}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join(""):`<input class="fillIn" data-q="${i}" aria-label="answer ${i+1}">`}<div class="fb" id="fb${i}"></div></div>`).join("")+`<button id="wsSubmit">${t("submit")}</button> <button class="secondary" id="wsRest">🌿 ${t("rest")}</button>`;
   $$(".opt").forEach(b=>b.onclick=()=>{$$(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true")});
   $("#wsRest").onclick=()=>alert("🌿 "+t("rest"));
-  $("#wsSubmit").onclick=()=>{let ok=0;currentWS.forEach((q,i)=>{const sel=$(`.opt[data-q="${i}"][aria-pressed="true"]`);const fill=$(`.fillIn[data-q="${i}"]`);const val=sel?sel.dataset.v:fill?fill.value.trim():"";const good=val===q.answer;if(good)ok++;$("#fb"+i).innerHTML=`<div class="feedback ${good?"":"gentle"}">${good?"⭐ "+t("correct"):t("tryagain")} ${esc(q.explain)}（${t("answers")}：${esc(q.answer)}）</div>`});addStar(ok);logRecent(s.name[lang]+" "+t("worksheet"))};
+  $("#wsSubmit").onclick=()=>{let ok=0;currentWS.forEach((q,i)=>{const sel=$(`.opt[data-q="${i}"][aria-pressed="true"]`);const fill=$(`.fillIn[data-q="${i}"]`);const val=sel?sel.dataset.v:fill?fill.value.trim():"";const good=val===q.answer;if(good)ok++;else addReview({front:s.name[lang]+"："+q.q,back:q.answer+"。"+q.explain,src:"worksheet"});$("#fb"+i).innerHTML=`<div class="feedback ${good?"":"gentle"}">${good?"⭐ "+t("correct"):t("tryagain")} ${esc(q.explain)}（${t("answers")}：${esc(q.answer)}）</div>`});addStar(ok);logRecent(s.name[lang]+" "+t("worksheet"))};
  };
  $("#wsGen").onclick=gen;gen();
  const printWS=withAns=>{if(!currentWS.length)gen();$("#printArea").innerHTML=`<h1>${esc(s.name[lang])} ${t("worksheet")} P${grade}</h1><p>${t("seed")}：${esc($("#wsSeed").value)}</p>`+currentWS.map((q,i)=>`<p>${i+1}. ${esc(q.q)}${q.options?"<br>"+q.options.map((o,j)=>"ABCD"[j]+". "+esc(o)).join("　"):"<br>________________"}</p>`).join("")+(withAns?`<div class="pagebreak"></div><h1>${t("answers")}</h1>`+currentWS.map((q,i)=>`<p>${i+1}. ${esc(q.answer)} — ${esc(q.explain)}</p>`).join(""):"");window.print()};
@@ -98,9 +100,9 @@ function win(el,g,msg){el.querySelector(".gfb").innerHTML=`<div class="feedback"
 function gentle(el){el.querySelector(".gfb").innerHTML=`<div class="feedback gentle">${t("tryagain")}</div>`}
 function choiceGame(el,g,q,opts,ans){gameShell(el,g,`<p><b>${esc(q)}</b></p>`+shuffle(opts,Math.random).map(o=>`<button class="opt gopt" data-v="${esc(o)}">${esc(o)}</button>`).join(""));
  el.querySelectorAll(".gopt").forEach(b=>b.onclick=()=>b.dataset.v===ans?win(el,g):gentle(el));}
-function renderGames(m){m.innerHTML=`<h2>🎮 ${t("games")}</h2><p>每科一款原創小遊戲，按科目顏色分類。唔限時、唔排名、唔扣星。</p><div class="grid">${GAMES.map(g=>{const s=sub(g.sub);return`<button class="card" style="--c:${s.color};--soft:${s.soft}" data-game="${g.id}"><span class="tag">${s.icon} ${esc(s.name[lang])}</span><h3>🎮 ${esc(g.name)}</h3><p>${esc(g.how)}</p></button>`}).join("")}</div><div id="gameArea"></div>`;
+function renderGames(m){m.innerHTML=`<h2>🎮 ${t("games")}</h2><p>${t("games2Note")}，按科目顏色分類。唔限時、唔排名、唔扣星。</p><div class="grid">${GAMES.map(g=>{const s=sub(g.sub);return`<button class="card" style="--c:${s.color};--soft:${s.soft}" data-game="${g.id}"><span class="tag">${s.icon} ${esc(s.name[lang])}</span><h3>🎮 ${esc(g.name)}</h3><p>${esc(g.how)}</p></button>`}).join("")}</div><div id="gameArea"></div>`;
  $$("[data-game]").forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.game);logRecent(g.name);renderGame($("#gameArea"),g);$("#gameArea").scrollIntoView()});}
-function renderGame(el,g){
+function renderGame(el,g){if(g.id.startsWith("g2-"))return renderGame2(el,g);
  const R=Math.random;
  if(g.sub==="chi"){const items=[["興高采烈","非常高興"],["垂頭喪氣","沒精神"],["一言不發","不說話"]];const it=items[Math.floor(R()*3)];
   gameShell(el,g,`<p>配對：「${it[0]}」解作？</p>`+shuffle(items.map(x=>x[1]),R).map(o=>`<button class="opt gopt" data-v="${o}">${o}</button>`).join("")+`<p>句子排序：撳次序排「小明 / 學校 / 去 / 今天」</p><div class="row">${shuffle(["小明","學校","去","今天"],R).map(w=>`<button class="secondary seq" data-v="${w}">${w}</button>`).join("")}</div><p class="seqOut" aria-live="polite"></p>`);
@@ -165,7 +167,7 @@ function renderDict(m){m.innerHTML=`<h2>✍️ ${t("dict")}</h2>
  $("#dictCover").onclick=()=>{$$(".dictWord").forEach(e=>e.textContent=e.textContent.includes("•")?e.dataset.w:"•".repeat([...e.dataset.w].length))};
  $("#soundTestBtn").onclick=()=>{$("#voiceCheck").innerHTML=voiceCheckHTML();speakQueue(["你好，聲音檢查。Hello, sound check."],$("#dictVoice").value)};
  $("#dictCheck").onclick=()=>{let wrong=store.get("wrongWords",[]);let html="",allOk=true;
-  dictItems.forEach((w,i)=>{const v=$(`.dictIn[data-i="${i}"]`).value.trim();const c=compareDictation(w,v);if(c.correct<c.total){allOk=false;if(!wrong.some(x=>x.word===w))wrong.push({word:w,dates:nextReviewDates()})}
+  dictItems.forEach((w,i)=>{const v=$(`.dictIn[data-i="${i}"]`).value.trim();const c=compareDictation(w,v);if(c.correct<c.total){allOk=false;if(!wrong.some(x=>x.word===w))wrong.push({word:w,dates:nextReviewDates()});addReview({front:t("dict")+"："+w,back:w,src:"dict"})}
    html+=`<p>${i+1}. `+c.cells.map(cell=>`<span class="cell ${cell.ok?"ok":"retry"}" title="${cell.ok?"啱":"再試：你寫了 "+esc(cell.got||"（空）")}">${esc(cell.ch)}${cell.ok?" ✓":" ↻"}</span>`).join("")+"</p>"});
   store.set("wrongWords",wrong);$("#dictResult").innerHTML=html+`<div class="feedback ${allOk?"":"gentle"}">${allOk?"⭐ "+t("correct"):t("tryagain")}</div>`;$("#wrongArea").innerHTML=wrongHTML();addStar(1)};
  $("#dictPrint").onclick=()=>{$("#printArea").innerHTML=`<h1>${t("dict")}</h1>`+dictItems.map((w,i)=>`<p>${i+1}. ____________________</p>`).join("");window.print()};
@@ -207,8 +209,11 @@ function closeModal(){$("#modal").hidden=true}
 function progressHTML(){const check=store.get("check",{});const games=store.get("gamesPlayed",{});
  return SUBJECTS.map(s=>{const total=NOTES[s.id].length;const done=NOTES[s.id].filter((_,i)=>check[s.id+"_"+i]).length;
  return`<div class="q" style="border-left:10px solid ${s.color}"><b>${s.icon} ${esc(s.name[lang])}</b>：${t("checklist")} ${done}/${total}・🎮 ${(games[s.id]||[]).join("、")||"未玩"}</div>`}).join("")}
-function renderParent(m){m.innerHTML=`<h2>👨‍👩‍👧 ${t("parent")}</h2><p>${t("summary")}・⭐ ${stars}</p>${progressHTML()}<h3>${t("wrongList")}</h3>${wrongHTML()}<div class="row"><button id="weeklyBtn">🖨️ ${t("weekly")}</button></div>`;
- $("#weeklyBtn").onclick=()=>{$("#printArea").innerHTML=`<h1>${t("weekly")} P${grade}</h1>${progressHTML()}<h2>${t("wrongList")}</h2>${wrongHTML()}`;window.print()};}
+function weeklyText(){const check=store.get("check",{});const done=Object.values(check).filter(Boolean).length;const total=SUBJECTS.reduce((n,s)=>n+NOTES[s.id].length,0);
+ return weeklyReportText({grade,stars,checkDone:done,checkTotal:total,gamesPlayed:Object.keys(store.get("gamesPlayed",{})).length,reviewCount:store.get("reviewBox",[]).length,subjectName:curSub?sub(curSub).name[lang]:""})}
+function renderParent(m){m.innerHTML=`<h2>👨‍👩‍👧 ${t("parent")}</h2><p>${t("summary")}・⭐ ${stars}</p><div class="q"><h3>🗞️ ${t("weeklyReport")}</h3><pre id="weeklyText" style="white-space:pre-wrap;font:inherit">${esc(weeklyText())}</pre><div class="row"><button id="copyWeekly">📋 ${t("copyReport")}</button><button class="secondary" id="weeklyBtn">🖨️ ${t("print")}</button></div><p id="copyFb" aria-live="polite"></p></div>${progressHTML()}<h3>${t("wrongList")}</h3>${wrongHTML()}`;
+ $("#copyWeekly").onclick=async()=>{try{await navigator.clipboard.writeText(weeklyText());$("#copyFb").textContent="✅ "+t("done")}catch{$("#copyFb").textContent="長按上面文字複製"}};
+ $("#weeklyBtn").onclick=()=>{$("#printArea").innerHTML=`<h1>${t("weeklyReport")} P${grade}</h1><pre style="white-space:pre-wrap;font:inherit">${esc(weeklyText())}</pre>${progressHTML()}`;window.print()};}
 function renderSearch(m){m.innerHTML=`<h2>🔍 ${t("search")}</h2><label class="field"><input id="searchIn" type="search" placeholder="${t("searchPh")}" style="width:100%"></label><div id="searchOut"></div>`;
  $("#searchIn").oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){$("#searchOut").innerHTML="";return}
   const hits=[];SUBJECTS.forEach(s=>{if(s.name.hant.includes(q)||s.name.en.toLowerCase().includes(q))hits.push(`<div class="q"><button class="secondary goSub" data-sub="${s.id}">${s.icon} ${esc(s.name[lang])}</button></div>`);
@@ -229,6 +234,60 @@ function renderSettings(m){m.innerHTML=`<h2>⚙️ ${t("settings")}</h2><div cla
  $("#expBtn").onclick=()=>{const data={};Object.keys(localStorage).filter(k=>k.startsWith("pq_")&&!k.includes("aiKey")).forEach(k=>data[k]=localStorage.getItem(k));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="allsubjectquest-backup.json";a.click()};
  $("#impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const data=JSON.parse(txt);Object.entries(data).forEach(([k,v])=>{if(k.startsWith("pq_")&&!k.includes("aiKey"))localStorage.setItem(k,v)});alert(t("done"));location.reload()}catch{alert("檔案格式不正確")}})};}
+/* ---------- v1.1 plan + flashcards + review box ---------- */
+function addReview(card){let box=store.get("reviewBox",[]);if(!box.some(c=>c.front===card.front))box.push({...card,dates:flashSchedule(),done:false});store.set("reviewBox",box.slice(-200))}
+function renderPlan(m){const saved=store.get("plan",null);const box=store.get("reviewBox",[]);const due=flashDue(box);
+ m.innerHTML=`<h2>🗓️ ${t("plan")}・🃏 ${t("flash")}</h2><p class="feedback gentle">每日 3 小步（筆記→工作紙→遊戲/默書）；攰或 SEN 短步設定自動減量。唔倒數催迫，休息都係計劃一部分。</p>
+ <div class="q"><div class="row"><label>${t("notes")}<select id="planSub">${SUBJECTS.map(s=>`<option value="${s.id}" ${saved&&saved.subject===s.id?"selected":""}>${s.icon} ${esc(s.name[lang])}</option>`).join("")}</select></label>
+ <label>${t("targetDate")}<input type="date" id="planDate" value="${saved?esc(saved.target||""):""}"></label>
+ <button id="planGen">${t("makePlan")}</button></div><div id="planOut"></div></div>
+ <div class="q"><h3>🃏 ${t("dueToday")}（${due.length}）・${t("reviewBox")}（${box.length}）</h3><div id="flashOut">${due.length?"":"<p>今日無到期閃卡，去筆記撳「變閃卡」加卡啦。</p>"}</div></div>`;
+ const drawPlan=p=>{if(!p)return;const done=store.get("planDone",{});
+  $("#planOut").innerHTML=(p.target?`<p>🎯 ${t("targetDate")}：${esc(p.target)}（慢慢嚟，唔使趕）</p>`:"")+p.days.map(d=>`<div class="q"><b>第 ${d.day} 日・${esc(sub(p.subject).name[lang])} ${d.band}</b>${d.steps.map((st,i)=>{const k=p.subject+"_"+d.day+"_"+i;return`<label class="field"><input type="checkbox" class="planStep" data-k="${k}" ${done[k]?"checked":""} style="width:28px;height:28px"> ${esc(st.label)}（約 ${st.mins} 分鐘）</label>`}).join("")}</div>`).join("")+`<p>${esc(p.note)}</p>`;
+  $$(".planStep").forEach(c=>c.onchange=()=>{const dd=store.get("planDone",{});dd[c.dataset.k]=c.checked;store.set("planDone",dd);if(c.checked)addStar(1)})};
+ drawPlan(saved);
+ $("#planGen").onclick=()=>{const sen=typeof senGet==="function"?senGet():{mood:"",profiles:[]};
+  const p=planSteps({subject:$("#planSub").value,grade,mood:sen.mood,senProfiles:sen.profiles||[]});p.target=$("#planDate").value;
+  store.set("plan",p);drawPlan(p);logRecent(t("plan"))};
+ const drawFlash=()=>{const b=store.get("reviewBox",[]);const dd=flashDue(b);const el=$("#flashOut");if(!el)return;
+  if(!dd.length){el.innerHTML="<p>⭐ 今日閃卡溫完啦，休息下。</p>";return}
+  const c=dd[0];el.innerHTML=`<article class="note"><p style="font-size:1.25rem"><b>${esc(c.front)}</b></p><p class="flashBack" hidden>${esc(c.back)}</p><p>重溫日期：${c.dates.join("、")}</p>
+  <div class="row"><button class="secondary" id="flipBtn">🔄 ${t("flipCard")}</button><button id="remBtn">⭐ ${t("remember")}</button><button class="secondary" id="laterBtn">🌿 ${t("againLater")}</button></div></article>`;
+  $("#flipBtn").onclick=()=>{el.querySelector(".flashBack").hidden=false};
+  $("#remBtn").onclick=()=>{const bb=store.get("reviewBox",[]);const x=bb.find(y=>y.front===c.front);if(x){x.dates=x.dates.filter(d=>d>new Date().toISOString().slice(0,10));if(!x.dates.length)x.done=true}store.set("reviewBox",bb);addStar(1);drawFlash()};
+  $("#laterBtn").onclick=()=>{const bb=store.get("reviewBox",[]);const x=bb.find(y=>y.front===c.front);if(x)x.dates=flashSchedule();store.set("reviewBox",bb);drawFlash()}};
+ drawFlash();
+}
+/* ---------- v1.1 second games ---------- */
+function renderGame2(el,g){const R=Math.random;const pick=arr=>arr[Math.floor(R()*arr.length)];
+ if(g.sub==="chi"){const items=[["河","氵",["河","山","人","口"]],["花","艹",["花","日","月","手"]],["語","言",["語","水","火","木"]]];const it=pick(items);
+  choiceGame(el,g,`🔍 部首尋寶：邊個字有「${it[1]}」部首？`,it[2],it[0]);}
+ else if(g.sub==="eng"){const trains=[["apple","egg"],["cat","tree"],["dog","goat"]];const it=pick(trains);
+  choiceGame(el,g,`🚂 Word Train: ${it[0]} → next word starts with "${it[0].slice(-1)}"`,[it[1],"sun","book","fish"].filter((v,i,a)=>a.indexOf(v)===i),it[1]);}
+ else if(g.sub==="math"){const a=18+Math.floor(R()*60),b=18+Math.floor(R()*60);const ans=estimateBand(a+b);
+  choiceGame(el,g,`🎯 估算站：${a} + ${b} 大約係邊個範圍？（唔使計準）`,["少過 50","50 至 99","100 至 499","500 或以上"],ans);}
+ else if(g.sub==="sci"){const chain=["草","蚱蜢","青蛙","蛇"];let seq=[];
+  gameShell(el,g,`<p>🌿 食物鏈排排隊：按「邊個食邊個」次序撳（草先）</p><div class="row">${shuffle(chain,R).map(w=>`<button class="secondary seq2" data-v="${w}">${w}</button>`).join("")}</div><p class="seqOut" aria-live="polite"></p>`);
+  el.querySelectorAll(".seq2").forEach(b=>b.onclick=()=>{seq.push(b.dataset.v);b.disabled=true;el.querySelector(".seqOut").textContent=seq.join(" → ");if(seq.length===4)seqCorrect(seq,chain)?win(el,g,"食物鏈啱晒！"):gentle(el)});}
+ else if(g.sub==="hum"){const items=[["圖書館","借書閱讀"],["診所","看病"],["公園","運動玩耍"],["街市","買食物"]];const it=pick(items);
+  choiceGame(el,g,`🏘️ 「${it[0]}」嘅用途係？`,items.map(x=>x[1]),it[1]);}
+ else if(g.sub==="gs"){const items=[["落大雨","帶雨傘"],["酷熱","飲水防曬"],["颱風","留在室內"],["寒冷","穿外套"]];const it=pick(items);
+  choiceGame(el,g,`🌦️ 天氣小管家：${it[0]}時應該？`,items.map(x=>x[1]),it[1]);}
+ else if(g.sub==="pth"){const items=[["媽媽","一聲"],["老師","三聲"],["朋友","二聲"],["謝謝","四聲"]];const it=pick(items);
+  gameShell(el,g,`<button id="pth2Play">🔊 聽普通話</button><p>「${it[0]}」第一個字係幾聲？</p>`+shuffle(["一聲","二聲","三聲","四聲"],R).map(o=>`<button class="opt gopt" data-v="${o}">${o}</button>`).join(""));
+  el.querySelector("#pth2Play").onclick=()=>speakQueue([it[0]],"zh-CN");
+  el.querySelectorAll(".gopt").forEach(b=>b.onclick=()=>b.dataset.v===it[1]?win(el,g):gentle(el));}
+ else if(g.sub==="mus"){const items=[["全音符","4 拍"],["二分音符","2 拍"],["四分音符","1 拍"]];const it=pick(items);
+  choiceGame(el,g,`🎵 音符節奏卡：「${it[0]}」有幾多拍？（四分音符=1拍）`,["4 拍","2 拍","1 拍","半拍"],it[1]);}
+ else if(g.sub==="art"){const items=[["紅","暖色"],["藍","冷色"],["橙","暖色"],["綠","冷色"]];const it=pick(items);
+  choiceGame(el,g,`🎨 冷暖色分家：「${it[0]}」係？`,["暖色","冷色"],it[1]);}
+ else if(g.sub==="pe"){gameShell(el,g,`<p style="font-size:1.3rem">🧘 平衡呼吸站：扶牆單腳企，慢慢吸氣數 1-2-3，呼氣數 1-2-3，左右各一次。</p><p>${t("safety")}：唔舒服即停，告訴成人。唔計分。</p><button id="pe2Done">✅ ${t("done")}</button>`);
+  el.querySelector("#pe2Done").onclick=()=>win(el,g,"呼吸平衡完成，飲啖水");}
+ else if(g.sub==="stem"){let cmds=[];
+  gameShell(el,g,`<p>🏭 迴圈小工廠：目標做 3 個⭐。逐次撳定係用迴圈一撳做 3 次？</p><div class="row"><button class="secondary" id="loopOnce">加 ⭐（做1次）</button><button id="loop3">🔁 迴圈重複 3 次</button></div><p class="loopOut" aria-live="polite"></p>`);
+  el.querySelector("#loopOnce").onclick=()=>{cmds.push("⭐");el.querySelector(".loopOut").textContent=cmds.join("");if(cmds.length>=3)win(el,g,"做齊 3 個！")};
+  el.querySelector("#loop3").onclick=()=>{cmds=["⭐","⭐","⭐"];el.querySelector(".loopOut").textContent="🔁 "+cmds.join("");win(el,g,"迴圈一撳做 3 次，好聰明！")};}
+}
 /* init */
 $("#gradeSel").onchange=e=>{grade=+e.target.value;store.set("grade",grade);render()};
 $("#modeSel").onchange=e=>{mode=e.target.value;store.set("mode",mode);render()};
@@ -239,5 +298,5 @@ if(params.get("sub")){curSub=params.get("sub");view="subject";curTab=params.get(
 render();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* gentle update check (silent offline) */
-fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.version&&v.version!=="1.0.0"&&store.get("skipVersion","")!==v.version){const bar=$("#updateBar");bar.hidden=false;bar.innerHTML=`<span>${t("updateAvail")} v${esc(v.version)}</span><button id="updNow">${t("updateNow")}</button><button class="secondary" id="updLater">${t("later")}</button>`;
+fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.version&&v.version!=="1.1.0"&&store.get("skipVersion","")!==v.version){const bar=$("#updateBar");bar.hidden=false;bar.innerHTML=`<span>${t("updateAvail")} v${esc(v.version)}</span><button id="updNow">${t("updateNow")}</button><button class="secondary" id="updLater">${t("later")}</button>`;
  $("#updNow").onclick=()=>location.reload();$("#updLater").onclick=()=>{store.set("skipVersion",v.version);bar.hidden=true}}}).catch(()=>{});

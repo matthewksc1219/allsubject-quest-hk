@@ -19,9 +19,12 @@ function mathQ(grade,diff,r){
 }
 function genWorksheet({subject,grade=3,diff=1,count=10,type="mc",seed="PQ",bank}){
  const r=rng(seed+subject+grade+diff+type);const band=bandOf(grade);const out=[];
- if(subject==="math"){for(let i=0;i<count;i++){const m=mathQ(grade,diff,r);out.push(type==="fill"?{q:m.q,options:null,answer:m.answer,explain:m.explain}:{...m})}return out}
+ if(subject==="math"){const mb=(bank.math||[]).filter(x=>x[0]===band&&((x[5]||2)===diff||diff===2));let mi=0;
+  for(let i=0;i<count;i++){if(mb.length&&i%3===2){const it=mb[mi++%mb.length];const ans=it[2][it[3]];out.push(type==="fill"?{q:it[1]+"（填答案）",options:null,answer:ans,explain:it[4]}:{q:it[1],options:shuffle(it[2],r),answer:ans,explain:it[4]})}
+  else{const m=mathQ(grade,diff,r);out.push(type==="fill"?{q:m.q,options:null,answer:m.answer,explain:m.explain}:{...m})}}return out}
  const pool=(bank[subject]||[]).filter(x=>x[0]===band);
- const src=pool.length>=4?pool:(bank[subject]||[]);
+ const diffPool=pool.filter(x=>(x[5]||2)===diff);
+ const src=diffPool.length>=4?diffPool:(pool.length>=4?pool:(bank[subject]||[]));
  if(!src.length)return out;
  let items=shuffle(src,r);
  for(let i=0;i<count;i++){const it=items[i%items.length];if(i>0&&i%items.length===0)items=shuffle(src,r);
@@ -39,4 +42,23 @@ function compareDictation(target,input){
 function nextReviewDates(from=new Date()){return[1,3,7].map(d=>{const x=new Date(from);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)})}
 function mixColor(a,b){const table={"紅+黃":"橙","黃+紅":"橙","黃+藍":"綠","藍+黃":"綠","紅+藍":"紫","藍+紅":"紫","紅+白":"粉紅","白+紅":"粉紅","藍+白":"粉藍","白+藍":"粉藍","黑+白":"灰","白+黑":"灰"};return table[a+"+"+b]||(a===b?a:"混合色（試下其他配搭）")}
 function mazeStep(pos,dir,walls,w=5,h=5){const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return pos;const nx=pos.x+d[0],ny=pos.y+d[1];if(nx<0||ny<0||nx>=w||ny>=h||walls.some(p=>p.x===nx&&p.y===ny))return pos;return{x:nx,y:ny}}
-if(typeof module!=="undefined")module.exports={hashSeed,rng,shuffle,bandOf,mathQ,genWorksheet,splitDictation,compareDictation,nextReviewDates,mixColor,mazeStep};
+
+/* v1.1 pure logic: study plan, flashcards, weekly report, game2 helpers */
+function planSteps({subject,grade=3,mood="",senProfiles=[],days=7}={}){
+ const gentle=mood==="tired"||mood==="sad"||senProfiles.includes("short")||senProfiles.includes("calm");
+ const perDay=gentle?2:3;const band=bandOf(grade);const out=[];
+ const kinds=[["notes","睇筆記一小段"],["worksheet","做工作紙幾題"],["game","玩小遊戲或默書"]];
+ for(let d=0;d<days;d++){out.push({day:d+1,subject,band,steps:kinds.slice(0,perDay).map(([kind,label])=>({kind,label,mins:gentle?3:5}))})}
+ return{subject,grade,band,perDay,gentle,days:out,note:"唔倒數催迫，做唔晒聽日繼續，休息都係計劃一部分。"};
+}
+function flashSchedule(fromISO){const base=fromISO?new Date(fromISO+"T00:00:00"):new Date();return[1,3,7].map(d=>{const x=new Date(base);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)})}
+function flashDue(cards,todayISO){const today=todayISO||new Date().toISOString().slice(0,10);return(cards||[]).filter(c=>(c.dates||[]).some(d=>d<=today)&&!c.done)}
+function weeklyReportText({grade=3,stars=0,checkDone=0,checkTotal=0,gamesPlayed=0,reviewCount=0,subjectName=""}={}){
+ return["家長一分鐘週報（P"+grade+"）","今週星星："+stars+"（只升不跌，唔排名唔比較）",
+ "學習重點完成："+checkDone+"/"+checkTotal,"玩過遊戲科目："+gamesPlayed+" 科",
+ "重溫箱待溫："+reviewCount+" 項","下一步小建議："+(subjectName?("陪孩子睇一小段"+subjectName+"筆記，再玩一款小遊戲，攰就休息。"):"揀一科睇一小段筆記，再玩一款小遊戲，攰就休息。"),
+ "（本機生成，唔係診斷，唔比較其他小朋友）"].join("\n");
+}
+function seqCorrect(picked,answer){return JSON.stringify(picked)===JSON.stringify(answer)}
+function estimateBand(n){return n<50?"少過 50":n<100?"50 至 99":n<500?"100 至 499":"500 或以上"}
+if(typeof module!=="undefined")module.exports={hashSeed,rng,shuffle,bandOf,mathQ,genWorksheet,splitDictation,compareDictation,nextReviewDates,mixColor,mazeStep,planSteps,flashSchedule,flashDue,weeklyReportText,seqCorrect,estimateBand};
