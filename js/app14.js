@@ -9,6 +9,8 @@ if(typeof PROFILE_KEYS!=="undefined")["questDone","mistakeMeta","readPrefs"].for
 const _loaded14=new Set();
 function loadScript14(src){return new Promise((res,rej)=>{
  if(_loaded14.has(src))return res();
+ if(src.includes("data14-notes")&&typeof window.NOTES14!=="undefined"){_loaded14.add(src);return res()}
+ if(src.includes("data14-content")&&typeof window.TYPED14!=="undefined"){_loaded14.add(src);return res()}
  const s=document.createElement("script");s.src=src;
  s.onload=()=>{_loaded14.add(src);res()};
  s.onerror=()=>rej(new Error(src));document.head.appendChild(s);})}

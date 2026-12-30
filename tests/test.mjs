@@ -67,7 +67,7 @@ ok(rep.includes("唔排名")&&rep.includes("下一步")&&!rep.includes("診斷�
 ok(core.seqCorrect(["草","蚱蜢"],["草","蚱蜢"])&&!core.seqCorrect(["蚱蜢","草"],["草","蚱蜢"]),"seq game logic");
 ok(core.estimateBand(36)==="少過 50"&&core.estimateBand(80)==="50 至 99"&&core.estimateBand(150)==="100 至 499","estimate game logic");
 // version
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.6.0","version 1.4.0");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.7.0","version 1.4.0");
 
 // ---- v1.2 ----
 const V12=require("../js/v12.js");
@@ -167,8 +167,8 @@ const app13=fs.readFileSync(new URL("../js/app13.js",import.meta.url),"utf8");
 ok(!/https?:\/\//.test(app13.replace(/\/\/[^\n]*/g,"")),"app13 no external urls");
 ok(app13.includes("mascotSVG")&&app13.includes("islandMapHTML"),"app13 mascot+map present");
 const idx13=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.6.0"),"index v1.4 wired");
-ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.6.0","version 1.4.0");
+ok(idx13.includes("js/v13.js")&&idx13.includes("js/app13.js")&&idx13.includes("v1.7.0"),"index v1.4 wired");
+ok(JSON.parse(fs.readFileSync(new URL("../version.json",import.meta.url),"utf8")).version==="1.7.0","version 1.4.0");
 
 // no ads / secrets scan
 const files=["index.html","js/app.js","js/data.js","js/data2.js","js/v11.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/data14-notes.js","js/data14-content.js","js/core.js","css/styles.css"];
@@ -281,7 +281,7 @@ ok(V14.lazyFor("subject").includes("js/data14-notes.js"),"lazy subject data");
 ok(V14.lazyFor("classcode").includes("js/vendor-qrcode.js"),"lazy classcode qr");
 ok(V14.lazyFor("home").length===0,"home no lazy load");
 const sw14=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
-ok(sw14.includes("allsubjectquest-v1.6.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
+ok(sw14.includes("allsubjectquest-v1.7.0")&&sw14.includes("clients.claim"),"sw v1.4 cache + claim");
 ok(sw14.includes("c.put"),"sw runtime cache lazy assets");
 // first-screen bytes: initial scripts+css+index smaller than v1.3 total despite new content
 const initialFiles=["index.html","css/styles.css","js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/app.js","js/sen.js","js/v12.js","js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/v15.js","js/app15.js","js/v16.js","js/app16.js"];
@@ -363,7 +363,7 @@ for(const l of["hans","en"])ok(Object.keys(V15.I18N6.hant).every(k=>V15.I18N6[l]
 const idx15=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
 ok(idx15.includes("js/v15.js")&&idx15.includes("js/app15.js"),"index v1.5 wired");
 const sw15=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
-ok(sw15.includes("allsubjectquest-v1.6.0"),"sw v1.6 cache");
+ok(sw15.includes("allsubjectquest-v1.7.0"),"sw v1.6 cache");
 ok(css.includes("v1.5 slim first screen"),"css slim first screen");
 const app15=fs.readFileSync(new URL("../js/app15.js",import.meta.url),"utf8");
 ok(!/fetch\(/.test(app15),"app15 no upload fetch");
@@ -519,11 +519,44 @@ ok(V16.OFFLINE_ASSETS16.includes("js/data16.js"),"offline pack includes data16")
 // wiring + i18n
 for(const l of["hans","en"])ok(Object.keys(V16.I18N7.hant).every(k=>V16.I18N7[l][k]),"i18n7 "+l+" complete");
 const idx16=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-ok(idx16.includes("js/v16.js")&&idx16.includes("js/app16.js")&&idx16.includes("v1.6.0"),"index v1.6 wired");
+ok(idx16.includes("js/v16.js")&&idx16.includes("js/app16.js")&&idx16.includes("v1.7.0"),"index v1.6 wired");
 ok(!idx16.includes("data16"),"data16 lazy not first screen");
 const app16src=fs.readFileSync(new URL("../js/app16.js",import.meta.url),"utf8");
 ok(app16src.includes("createSpeechEngine16")&&app16src.includes("speechStop16"),"app16 speech engine+stop");
 ok(!/fetch\([^)]*https?:/.test(app16src),"app16 no external upload fetch");
+
+// ---- v1.7 curriculum matrix ----
+const {NOTES17,BOOST17,RES17}=require("../js/data17.js");
+const V17=require("../js/v17.js");
+const newNotes17=Object.values(NOTES17).flat().length;
+ok(newNotes17===231,"v17 new notes 231 got "+newNotes17);
+ok(Object.keys(NOTES17).length===11,"v17 notes all subjects");
+for(const k in NOTES17)for(const n of NOTES17[k])
+ ok(n.length===11&&n[0]>=1&&n[0]<=6&&n.every(x=>String(x).trim()),"v17 tuple "+k+" "+n[1]);
+const cells17=V17.curriculumMatrix17({band:NOTES,grade14:NOTES14,grade17:NOTES17});
+const cov17=V17.coverage17(cells17);
+ok(cov17.total===294,"matrix cells 294 got "+cov17.total);
+ok(cov17.withNotes===294&&cov17.pct===100,"matrix coverage 100% got "+cov17.withNotes);
+ok(cov17.flashCells===294&&cov17.gameCells===294&&cov17.worksheetCells===294,"flash/game/worksheet cells full");
+for(const sub of["chi","eng","math","sci","hum"])
+ ok(cov17.bySub[sub].covered===cov17.bySub[sub].total,"main subject full "+sub);
+const cell17=cells17.find(c=>c.sub==="chi"&&c.grade===1&&c.strand==="聆聽");
+const game17=V17.strandGame17(V17.cellNotes17({band:NOTES,grade14:NOTES14,grade17:NOTES17},"chi",1,"聆聽"),
+ V17.subjectPool17({band:NOTES,grade14:NOTES14,grade17:NOTES17},"chi"),"test");
+ok(game17.length>=1&&game17.every(q=>q.options.includes(q.answer)&&q.options.length>=2),"strand game generated");
+ok(Object.keys(BOOST17).length===11,"booster card per subject");
+for(const k in RES17)for(const r of RES17[k]){
+ ok(/^https:\/\//.test(r.url),"res17 https "+r.url);
+ ok(r.verified==="2026-12-31","res17 verified date "+r.title);}
+for(const l of["hans","en"])ok(Object.keys(V17.I18N17.hant).every(k=>V17.I18N17[l][k]),"i18n v17 "+l+" complete");
+const idx17=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ok(idx17.includes("js/v17.js")&&idx17.includes("js/app17.js")&&idx17.includes("js/app17b.js")&&idx17.includes("v1.7.0"),"index v1.7 wired");
+ok(!idx17.includes("data17"),"data17 lazy not first screen");
+const app17src=fs.readFileSync(new URL("../js/app17.js",import.meta.url),"utf8");
+const app17bsrc=fs.readFileSync(new URL("../js/app17b.js",import.meta.url),"utf8");
+ok(app17src.includes("curriculum")&&app17bsrc.includes("K3")&&app17bsrc.includes("trace17")&&app17bsrc.includes("STROKES17"),"v17 views wired");
+ok(!/fetch\([^)]*https?:/.test(app17src+app17bsrc),"v17 no external upload fetch");
+ok(fs.existsSync(new URL("../docs/curriculum-gap-audit.md",import.meta.url)),"gap audit doc exists");
 
 console.log(`\nSampled questions: ${sampled}\nPASS ${pass} FAIL ${fail}`);
 process.exit(fail?1:0);

@@ -295,7 +295,7 @@ function injectSettings16(m){
  off.querySelector("#prepareOffline16").onclick=async()=>{
   out.innerHTML="<p>⏳ "+t("loadingData")+"</p>";
   try{
-   const cache=await caches.open("allsubjectquest-v1.6.0");
+   const cache=await caches.open("allsubjectquest-v1.7.0");
    for(const a of OFFLINE_ASSETS16){
     try{const res=await fetch(a,{cache:"reload"});
      if(res.ok)await cache.put(a,res.clone())}catch(e){}}

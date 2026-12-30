@@ -362,3 +362,8 @@ body.theme-dark .picQ svg{background:#f8fafc}
 label select{width:100%;box-sizing:border-box}
 #dictBankSel{max-width:calc(100vw - 64px)}
 #speechBar16 button{flex:none}
+/* v1.7 layout: sticky subject tabs, back-to-top, breathing room */
+.tabs{position:sticky;top:52px;z-index:15;background:var(--bg,#fff7ed);padding:8px 0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.tabs button{flex:0 0 auto;min-height:52px}
+#backTop17{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:56px;height:56px;border-radius:50%;font-size:1.3rem;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+details.q>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700}

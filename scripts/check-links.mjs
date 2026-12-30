@@ -4,7 +4,7 @@
    review manually before removing a resource. Never guesses URLs. */
 import fs from "fs";import vm from "vm";
 const ctx={console};ctx.window=ctx;vm.createContext(ctx);
-for(const f of["js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/v12.js","js/v13.js","js/v14.js","js/v15.js","js/v16.js","js/data16.js"])
+for(const f of["js/data.js","js/data2.js","js/core.js","js/i18n.js","js/v11.js","js/v12.js","js/v13.js","js/v14.js","js/v15.js","js/v16.js","js/data16.js","js/data17.js"])
  vm.runInContext(fs.readFileSync(f,"utf8"),ctx,{filename:f});
 const RES=vm.runInContext("RES",ctx);
 const date=process.argv[2]||new Date().toISOString().slice(0,10);
