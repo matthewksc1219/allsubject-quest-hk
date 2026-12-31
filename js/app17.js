@@ -61,13 +61,20 @@ function curriculumHTML(){
  ${mine.map((c,i)=>`<article class="note" style="--c:${s.color}">
   <span class="tag" style="--c:${s.color};--soft:${s.soft}">${stIcon[c.status]} ${stTxt[c.status]}</span>
   <h3>${esc(c.strand)}</h3>
-  <p>📒 ${c.noteCount}・🃏 ${c.noteCount?"✅":"⬜"}・🎮 ${c.noteCount?"✅":"⬜"}・📝 ✅</p>
+  <svg role="img" aria-label="${esc(c.strand)} ${lang==="en"?"diagram":"圖解"}" width="100%" height="64" viewBox="0 0 320 64" style="max-width:100%">
+   <rect x="2" y="2" width="316" height="60" rx="14" fill="${s.soft}"/>
+   <circle cx="42" cy="32" r="22" fill="${s.color}"/>
+   <text x="42" y="40" text-anchor="middle" font-size="22" fill="#fff">${s.icon}</text>
+   <text x="76" y="30" font-size="16" font-weight="700" fill="#1f2937">${esc(c.strand)}</text>
+   <text x="76" y="50" font-size="13" fill="#475569">📒${c.noteCount} 🃏 🎮 📝 🌐</text></svg>
+  <p>📒 ${c.noteCount}・🃏 ${c.noteCount?"✅":"⬜"}・🎮 ${c.noteCount?"✅":"⬜"}・📝 ✅・🌐 ✅</p>
   ${c.old.concat(c.fresh).map(n=>`<p>・${esc(n.title)}${n.src==="v17"?" 🆕":""}</p>`).join("")}
   <div class="row">
    <button class="secondary currNotes17" data-i="${i}">📒 ${t("currNotes")}</button>
    ${c.noteCount?`<button class="secondary currFlash17" data-i="${i}">🃏 ${t("currFlashAll")}</button>
    <button class="secondary currPlay17" data-i="${i}">🎮 ${t("currPlay")}</button>`:""}
    <button class="secondary currWs17" data-i="${i}">📝 ${t("currWorksheet")}</button>
+   <button class="secondary currRes17" data-i="${i}">🌐 ${t("resources")}</button>
   </div><div class="currGame17" id="currGame17-${i}"></div></article>`).join("")}
  <details class="q"><summary>⬜ ${t("currQueue")}（${cov.missing}）</summary>
  ${SUBJECTS.map(x=>{const b=cov.bySub[x.id];
@@ -89,6 +96,9 @@ function bindCurriculum17(m){
  m.querySelectorAll(".currWs17").forEach(b=>b.onclick=()=>{
   curSub=currSub17;grade=currGrade17;store.set("grade",grade);
   curTab="worksheet";view="subject";render()});
+ m.querySelectorAll(".currRes17").forEach(b=>b.onclick=()=>{
+  curSub=currSub17;grade=currGrade17;store.set("grade",grade);
+  curTab="resources";view="subject";render()});
  m.querySelectorAll(".currFlash17").forEach(b=>b.onclick=()=>{
   const c=cells[+b.dataset.i];
   cellNotes17(notes,c.sub,c.grade,c.strand).forEach(n=>
