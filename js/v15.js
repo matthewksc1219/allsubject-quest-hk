@@ -149,19 +149,20 @@ function coopAnswer(state,correct){
  return{turn:s.turn+1,done,total:s.total,sharedStars:s.sharedStars+(correct?1:0),finished:done>=s.total};}
 
 /* ---- 7. Backup migration QR/file: strip keys + recordings ---- */
-const BACKUP_STRIP15=/aiKey|apiKey|password|secret|token|recording|audioBlob/i;
+const BACKUP_STRIP15=/aiKey|apiKey|(^|_)key$|password|secret|token|recording|audioBlob/i;
 function sanitizeBackupData(data){
- const out={};
- for(const k in (data||{})){
-  if(BACKUP_STRIP15.test(k))continue;
-  const v=data[k];
-  if(v&&typeof v==="object"&&!Array.isArray(v)){
-   const inner={};let stripped=false;
-   for(const kk in v){if(BACKUP_STRIP15.test(kk)){stripped=true;continue}inner[kk]=v[kk]}
-   out[k]=stripped?inner:v;
-  }else out[k]=v;
+ if(typeof data==="string"&&/^\s*[[{]/.test(data)){
+  try{return JSON.stringify(sanitizeBackupData(JSON.parse(data)))}catch(e){return data}}
+ if(Array.isArray(data))return data.map(sanitizeBackupData);
+ if(data&&typeof data==="object"){
+  const out={};
+  for(const k in data){
+   if(BACKUP_STRIP15.test(k))continue;
+   out[k]=sanitizeBackupData(data[k]);
+  }
+  return out;
  }
- return out;}
+ return data;}
 function makeBackup15(storage,nowISO){
  const data={};
  for(const k in (storage||{}))if(k.startsWith("pq_"))data[k.slice(3)]=storage[k];

@@ -13,14 +13,18 @@ function ensureSpeechBar16(){
  bar.id="speechBar16";bar.hidden=true;
  bar.setAttribute("role","status");bar.setAttribute("aria-live","polite");
  bar.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--card,#fff);color:var(--ink,#111);border:3px solid var(--accent,#0f766e);border-radius:14px;padding:10px 14px;font-size:1.15rem;box-shadow:0 4px 18px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;justify-content:space-between";
- bar.innerHTML=`<span id="speechMsg16"></span><button id="speechStop16" class="secondary">⏹ ${t("speechStop")}</button>`;
+ bar.innerHTML=`<span id="speechMsg16"></span><button id="speechStop16" class="secondary">⏹ ${t("speechStop")}</button><button id="speechClose16" class="secondary" aria-label="✕">✕</button>`;
  document.body.appendChild(bar);speechBar16=bar;
  bar.querySelector("#speechStop16").onclick=()=>engine16.stop();
+ bar.querySelector("#speechClose16").onclick=()=>{speechClosed16=true;engine16.stop();bar.hidden=true;document.body.classList.remove("speech-open")};
  return bar;
 }
-let speechHideTimer16=null;
+let speechHideTimer16=null,speechClosed16=false;
 function speechStatus16(evt){
- const bar=ensureSpeechBar16();const msg=bar.querySelector("#speechMsg16");
+ const bar=ensureSpeechBar16();
+ if(evt.state==="stopped"&&speechClosed16){bar.hidden=true;document.body.classList.remove("speech-open");return}
+ if(evt.state!=="stopped")speechClosed16=false;
+ document.body.classList.add("speech-open");const msg=bar.querySelector("#speechMsg16");
  const stopBtn=bar.querySelector("#speechStop16");
  clearTimeout(speechHideTimer16);
  const langName=evt.lang==="zh-CN"?t("putonghua"):evt.lang&&evt.lang.startsWith("en")?t("english"):t("cantonese");
@@ -32,13 +36,13 @@ function speechStatus16(evt){
  else if(evt.state==="novoice"){bar.hidden=false;
   msg.textContent="⚠️ "+t("speechNoVoice")}
  else if(evt.state==="done"){msg.textContent="✅ "+t("speechDone");stopBtn.hidden=true;
-  speechHideTimer16=setTimeout(()=>{bar.hidden=true},2500)}
+  speechHideTimer16=setTimeout(()=>{bar.hidden=true;document.body.classList.remove("speech-open")},2500)}
  else if(evt.state==="stopped"){msg.textContent="⏹ "+t("speechStopped");stopBtn.hidden=true;
-  speechHideTimer16=setTimeout(()=>{bar.hidden=true},2000)}
+  speechHideTimer16=setTimeout(()=>{bar.hidden=true;document.body.classList.remove("speech-open")},2000)}
  else if(evt.state==="unsupported"){bar.hidden=false;stopBtn.hidden=true;
   msg.textContent="⚠️ "+t("speechUnsupported")}
  else if(evt.state==="error"){bar.hidden=false;
-  msg.textContent="⚠️ "+t("speechError")+(evt.message?"（"+evt.message+"）":"")}
+  msg.textContent="⚠️ "+(evt.reason==="no-voices"||evt.reason==="never-started"?t("speechNoVoices"):t("speechError")+(evt.message?"（"+evt.message+"）":""))}
  else if(evt.state==="empty"){bar.hidden=false;stopBtn.hidden=true;
   msg.textContent="⚠️ "+t("speechError")}
 }
@@ -295,7 +299,7 @@ function injectSettings16(m){
  off.querySelector("#prepareOffline16").onclick=async()=>{
   out.innerHTML="<p>⏳ "+t("loadingData")+"</p>";
   try{
-   const cache=await caches.open("allsubjectquest-v1.7.0");
+   const cache=await caches.open("allsubjectquest-v1.7.1");
    for(const a of OFFLINE_ASSETS16){
     try{const res=await fetch(a,{cache:"reload"});
      if(res.ok)await cache.put(a,res.clone())}catch(e){}}

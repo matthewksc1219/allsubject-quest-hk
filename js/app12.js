@@ -265,10 +265,14 @@ window.addEventListener("resize",setVH);window.addEventListener("orientationchan
 /* gentle PWA update prompt */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  const bar=$("#updateBar");if(!bar||store.get("skipVersion")==="1.5.0")return;
-  bar.hidden=false;bar.innerHTML=`✨ ${t("updateAvail")} <button id="updNow">${t("updateNow")}</button> <button class="secondary" id="updLater">${t("later")}</button>`;
-  $("#updNow").onclick=()=>location.reload();
-  $("#updLater").onclick=()=>{store.set("skipVersion","1.5.0");bar.hidden=true};
+  const bar=$("#updateBar");if(!bar)return;
+  fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{
+   if(!v.version||v.version==="1.7.1"||store.get("skipVersion")===v.version)return;
+   bar.hidden=false;bar.dataset.version=v.version;
+   bar.innerHTML=`✨ ${t("updateAvail")} v${esc(v.version)} <button id="updNow">${t("updateNow")}</button> <button class="secondary" id="updLater">${t("later")}</button>`;
+   $("#updNow").onclick=()=>location.reload();
+   $("#updLater").onclick=()=>{store.set("skipVersion",v.version);bar.hidden=true};
+  }).catch(()=>{});
  });
 }
 /* class code from QR link ?ws=CODE */

@@ -319,7 +319,7 @@ if(ub)new MutationObserver(()=>{
  if(ub.hidden||ub.querySelector("#updClose15"))return;
  const c=document.createElement("button");c.id="updClose15";c.className="secondary";
  c.textContent="✕";c.setAttribute("aria-label",t("updateClose"));
- c.onclick=()=>{ub.hidden=true;store.set("skipVersion","1.7.0")};
+ c.onclick=()=>{ub.hidden=true;store.set("skipVersion",ub.dataset.version||"1.7.1")};
  ub.appendChild(c);
 }).observe(ub,{childList:true,attributes:true,attributeFilter:["hidden"]});
 /* nav completeness guard: renderHead() rebuilds base nav on star gain,

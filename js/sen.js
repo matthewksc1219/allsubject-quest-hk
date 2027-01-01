@@ -45,7 +45,7 @@ function renderSEN(m){const s=senGet();
  <h3>🌿 冷靜小站</h3><p>慢慢呼吸：吸氣 4 秒、停 2 秒、呼氣 4 秒。隨時休息、跳過、換題都得。</p><button class="secondary" id="breathBtn">開始呼吸練習（視覺提示）</button><p id="breathOut" style="font-size:2rem" aria-live="polite"></p></div>
  <div class="q"><h3>👨‍👩‍👧 家長／老師</h3><p>只睇進度同掌握情況，建議下一小步；唔顯示排名。列印大字黑白友善版：</p>
  <div class="row"><button id="senPrint">🖨️ 列印大字工作紙（黑白）</button><button class="secondary" id="senExport">匯出 SEN 設定</button><label class="btn secondary">匯入設定<input type="file" id="senImport" accept=".json" hidden></label></div>
- <p>SEN 官方資源：<a href="https://www.hkedcity.net/edbosp" target="_blank" rel="noopener noreferrer">教育局一站式學與教資源平台（特殊教育需要）↗</a>（核實 2026-12-21）</p></div>`;
+ <p>SEN 官方資源：<a href="https://www.hkedcity.net/edbosp" target="_blank" rel="noopener noreferrer">教育局一站式學與教資源平台（特殊教育需要）↗</a>（需教師／學校帳戶登入；核實 2026-12-21）</p></div>`;
  const save=()=>{store.set("sen",s);senApply()};
  $$(".senProfile").forEach(b=>b.onclick=()=>{const id=b.dataset.id;s.profiles=s.profiles.includes(id)?s.profiles.filter(x=>x!==id):[...s.profiles,id];save();renderSEN(m)});
  const bindSel=(id,key,num)=>{const el=$(id);el.value=String(s[key]);el.onchange=()=>{s[key]=num?+el.value:el.value;save()}};

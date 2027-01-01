@@ -7,13 +7,17 @@ if(typeof PROFILE_KEYS!=="undefined")["questDone","mistakeMeta","readPrefs"].for
  if(!PROFILE_KEYS.includes(k))PROFILE_KEYS.push(k)});
 /* ---------- lazy loading (item 9) ---------- */
 const _loaded14=new Set();
-function loadScript14(src){return new Promise((res,rej)=>{
+function loadScript14(src){
+ window.__scriptPromises=window.__scriptPromises||{};
+ if(window.__scriptPromises[src])return window.__scriptPromises[src].then(()=>{_loaded14.add(src)});
+ const p=new Promise((res,rej)=>{
  if(_loaded14.has(src))return res();
  if(src.includes("data14-notes")&&typeof window.NOTES14!=="undefined"){_loaded14.add(src);return res()}
  if(src.includes("data14-content")&&typeof window.TYPED14!=="undefined"){_loaded14.add(src);return res()}
  const s=document.createElement("script");s.src=src;
  s.onload=()=>{_loaded14.add(src);res()};
- s.onerror=()=>rej(new Error(src));document.head.appendChild(s);})}
+ s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});
+ window.__scriptPromises[src]=p;return p}
 function ensureLazy14(view){
  const need=lazyFor(view).filter(x=>!_loaded14.has(x));
  if(!need.length)return Promise.resolve(true);

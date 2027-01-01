@@ -367,3 +367,12 @@ label select{width:100%;box-sizing:border-box}
 .tabs button{flex:0 0 auto;min-height:52px}
 #backTop17{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:56px;height:56px;border-radius:50%;font-size:1.3rem;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 details.q>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700}
+
+/* v1.7.1 Gabriel fixes */
+body.speech-open main{padding-bottom:170px}
+#speechBar16{max-height:38vh;overflow:auto}
+textarea{line-height:1.65;padding:14px 12px;box-sizing:border-box}
+label.field textarea{margin-top:8px}
+#dictText{min-height:160px}
+
+[hidden]{display:none!important}

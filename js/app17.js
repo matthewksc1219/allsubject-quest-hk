@@ -16,10 +16,16 @@ function load17(){
  if(loading17)return new Promise(r=>{
   const iv=setInterval(()=>{if(loaded17){clearInterval(iv);r(true)}},60)});
  loading17=true;
- const loadOne=src=>new Promise(r=>{
-  const s=document.createElement("script");s.src=src;
-  s.onload=()=>r(true);s.onerror=()=>r(false);
-  document.head.appendChild(s)});
+ const loadOne=src=>{
+  window.__scriptPromises=window.__scriptPromises||{};
+  if(window.__scriptPromises[src])
+   return window.__scriptPromises[src].then(()=>true).catch(()=>false);
+  const p=new Promise((res,rej)=>{
+   const s=document.createElement("script");s.src=src;
+   s.onload=()=>res(true);s.onerror=()=>rej(new Error(src));
+   document.head.appendChild(s)});
+  window.__scriptPromises[src]=p;
+  return p.then(()=>true).catch(()=>false)};
  return (async()=>{
   if(typeof window.NOTES14==="undefined")await loadOne("js/data14-notes.js");
   const ok=await loadOne("js/data17.js");

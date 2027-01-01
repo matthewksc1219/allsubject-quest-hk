@@ -83,32 +83,38 @@ const begin=()=>{
 if(myGen!==gen)return;
 const vs=voices();
 const voice=pickVoice16(vs,langCode);
+if(!vs.length){speaking=false;
+status("error",{lang:langCode,reason:"no-voices",voiceCount:0});return}
 if(!voice)status("novoice",{lang:langCode,voiceCount:vs.length});
-let i=0;
+let i=0,startedCount=0,errorCount=0;
 const next=()=>{
 if(myGen!==gen)return;
-if(i>=queue.length){speaking=false;status("done",{lang:langCode,total:queue.length});return}
+if(i>=queue.length){speaking=false;
+if(!startedCount)status("error",{lang:langCode,reason:"never-started",total:queue.length});
+else status("done",{lang:langCode,total:queue.length,errors:errorCount});return}
 const text=queue[i];const idx=i;i++;
 let u;
 try{u=new Utterance(text)}catch(e){status("error",{lang:langCode,message:String(e&&e.message||e)});next();return}
 u.lang=langCode||"zh-HK";
 u.rate=Math.max(0.5,Math.min(1.5,opts.rate||0.9));
 if(voice)u.voice=voice;
-let done=false;
+let done=false,started=false;
 const fin=err=>{
 if(done||myGen!==gen)return;done=true;
-if(err&&err!=="interrupted"&&err!=="canceled")
-status("error",{lang:langCode,message:String(err),text});
+if(err&&err!=="interrupted"&&err!=="canceled"){errorCount++;
+status("error",{lang:langCode,message:String(err),text});}
 next();
 };
-u.onend=()=>fin(null);
+u.onstart=()=>{started=true;startedCount++};
+u.onend=()=>{if(!started){started=true;startedCount++}fin(null)};
 u.onerror=e=>fin((e&&e.error)||"speech-error");
 status("speaking",{lang:langCode,text,index:idx+1,total:queue.length,
 voiceName:voice?voice.name:"",voiceLang:voice?voice.lang:""});
 try{synth.speak(u)}catch(e){fin(String(e&&e.message||e));return}
 /* timeout guard: iOS sometimes never fires onend */
 const est=Math.min(20000,Math.max(2500,text.length*380/(opts.rate||0.9)+2500));
-schedule(()=>fin(null),est);
+schedule(()=>{if(!started)fin("no-start")},3500);
+schedule(()=>fin(started?null:"no-start"),est);
 };
 /* delay after cancel so iOS does not eat the first utterance */
 schedule(next,cancelDelay);
@@ -195,13 +201,7 @@ return lines.join("\n");
 }
 
 /* ---- 9. Offline pack status (honest: first open needs network) ---- */
-const OFFLINE_ASSETS16=["index.html","css/styles.css","js/data.js","js/data2.js",
-"js/core.js","js/i18n.js","js/v11.js","js/app.js","js/sen.js","js/v12.js",
-"js/app12.js","js/v13.js","js/app13.js","js/v14.js","js/app14.js","js/v15.js",
-"js/app15.js","js/v16.js","js/app16.js","js/data14-notes.js",
-"js/data14-content.js","js/data16.js","js/vendor-qrcode.js",
-"manifest.webmanifest","icons/icon.svg","icons/icon-192.png",
-"icons/icon-512.png","version.json"];
+const OFFLINE_ASSETS16=["index.html", "css/styles.css", "js/data.js", "js/data2.js", "js/core.js", "js/i18n.js", "js/v11.js", "js/app.js", "js/sen.js", "js/v12.js", "js/app12.js", "js/v13.js", "js/app13.js", "js/v14.js", "js/app14.js", "js/data14-notes.js", "js/data14-content.js", "js/v15.js", "js/app15.js", "js/v16.js", "js/app16.js", "js/data16.js", "js/v17.js", "js/app17.js", "js/app17b.js", "js/data17.js", "js/vendor-qrcode.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "version.json"];
 function offlineStatus16(cachedUrls,subjectIds){
 const cached=new Set((cachedUrls||[]).map(u=>{
 const s=String(u);const i=s.indexOf("://");
@@ -224,7 +224,7 @@ hant:{speechTest:"測試朗讀",speechStop:"停止朗讀",speechReady:"朗讀準
 speechSpeaking:"朗讀緊",speechDone:"朗讀完成",speechStopped:"已停止朗讀",
 speechNoVoice:"未偵測到呢種語言嘅聲線，會用系統預設聲試讀；可檢查裝置語言設定。",
 speechUnsupported:"呢部裝置／瀏覽器唔支援朗讀，可請家長讀出或用其他裝置。",
-speechError:"朗讀出錯，請檢查靜音掣同音量，再撳一次。",
+speechNoVoices:"偵測唔到任何聲線，朗讀未有開始。請檢查裝置語音設定／靜音掣，或請家長讀出。",speechError:"朗讀出錯，請檢查靜音掣同音量，再撳一次。",
 speechCheck:"聲音檢查：廣東話／普通話／英文聲線",
 monthly:"家長月報",copyMonthly:"複製月報",printMonthly:"列印月報",
 classPack:"教師班級包",classPackNote:"一鍵生成全班派卷碼組＋答案冊＋投屏清單，唔收集學生資料。",
@@ -241,7 +241,7 @@ hans:{speechTest:"测试朗读",speechStop:"停止朗读",speechReady:"朗读准
 speechSpeaking:"朗读中",speechDone:"朗读完成",speechStopped:"已停止朗读",
 speechNoVoice:"未侦测到这种语言的声线，会用系统预设声试读；可检查装置语言设定。",
 speechUnsupported:"这部装置／浏览器不支持朗读，可请家长读出或用其他装置。",
-speechError:"朗读出错，请检查静音键和音量，再按一次。",
+speechNoVoices:"侦测不到任何声线，朗读未有开始。请检查装置语音设定／静音键，或请家长读出。",speechError:"朗读出错，请检查静音键和音量，再按一次。",
 speechCheck:"声音检查：广东话／普通话／英文声线",
 monthly:"家长月报",copyMonthly:"复制月报",printMonthly:"打印月报",
 classPack:"教师班级包",classPackNote:"一键生成全班派卷码组＋答案册＋投屏清单，不收集学生资料。",
@@ -258,7 +258,7 @@ en:{speechTest:"Test read-aloud",speechStop:"Stop reading",speechReady:"Preparin
 speechSpeaking:"Reading",speechDone:"Reading finished",speechStopped:"Reading stopped",
 speechNoVoice:"No voice found for this language; the system default voice will be tried. Check device language settings.",
 speechUnsupported:"This device/browser does not support read-aloud. Ask a parent to read it, or try another device.",
-speechError:"Read-aloud error. Check the silent switch and volume, then tap again.",
+speechNoVoices:"No voices detected — reading did not start. Check device speech settings / silent switch, or ask a parent to read it.",speechError:"Read-aloud error. Check the silent switch and volume, then tap again.",
 speechCheck:"Sound check: Cantonese / Putonghua / English voices",
 monthly:"Parent monthly report",copyMonthly:"Copy monthly report",printMonthly:"Print monthly report",
 classPack:"Teacher class pack",classPackNote:"One tap: class worksheet codes + answer sheet + projection checklist. No student data collected.",
